@@ -229,7 +229,18 @@ function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{db&&db.transaction
 
 /* ---------- audio ---------- */
 let AC=null;
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
+/* phones only allow sound after a touch: unlock audio on the very first touch, and play through the iPhone silent switch */
+let unlocked=false;
+function unlockAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const a=ac();if(!a)return;
+  try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}
+  if(a.state==='running')unlocked=true;
+}
+['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!unlocked)unlockAudio()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
+const decode=(a,buf)=>new Promise((res,rej)=>{try{const p=a.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
 const VNAME={raya:'Рая',iseke:'Исеке'};
 const packs={};
 function vchip(t){$('#vchip').textContent=t}
@@ -255,17 +266,18 @@ async function clip(k){
   const p=packs[S.set.voice];if(!p)return null;await p.ready;
   if(!p.idx||!p.bin)return null;const e=p.idx[k];if(!e)return null;
   if(p.cache.has(k))return p.cache.get(k);const a=ac();if(!a)return null;
-  try{const b=await a.decodeAudioData(p.bin.slice(e[0],e[0]+e[1]));p.cache.set(k,b);return b}catch(er){return null}
+  try{const b=await decode(a,p.bin.slice(e[0],e[0]+e[1]));p.cache.set(k,b);return b}catch(er){return null}
 }
 const blobCache=new WeakMap();
 async function blobBuf(b){if(!b)return null;if(blobCache.has(b))return blobCache.get(b);const a=ac();if(!a)return null;
-  try{const buf=await a.decodeAudioData(await b.arrayBuffer());blobCache.set(b,buf);return buf}catch(e){return null}}
+  try{const buf=await decode(a,await b.arrayBuffer());blobCache.set(b,buf);return buf}catch(e){return null}}
 let tok=0,srcs=[];
 function stopAll(){tok++;srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];try{speechSynthesis.cancel()}catch(e){}$('#speak').classList.remove('on')}
 function playBuf(b,my){return new Promise(r=>{if(my!==tok)return r();const a=ac();const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.onended=()=>r();srcs.push(s);try{s.start()}catch(e){r()}})}
 function sayTTS(t,my){return new Promise(r=>{if(my!==tok||!('speechSynthesis' in window))return r();try{const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(x=>/^kk/i.test(x.lang));if(v)u.voice=v;u.lang='kk-KZ';u.onend=u.onerror=()=>r();speechSynthesis.speak(u)}catch(e){r()}})}
 async function playSegs(segs,btn){
   stopAll();const my=tok;if(btn)btn.classList.add('on');
+  const a=ac();if(a&&a.state!=='running'){try{await a.resume()}catch(e){}}
   for(const s of segs){if(my!==tok)return;if(s.buf)await playBuf(s.buf,my);else if(s.text)await sayTTS(s.text,my);if(s.gap)await sleep(s.gap)}
   if(my===tok&&btn)btn.classList.remove('on');
   return my===tok;
@@ -342,7 +354,7 @@ function render(){$('#app').classList.toggle('parent',parent);renderStrip();rend
 
 /* ---------- child interactions ---------- */
 function hit(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),170)}
-async function sayCard(c,el){ac();if(el)hit(el);playSegs(await wordSegs(c))}
+async function sayCard(c,el){unlockAudio();if(el)hit(el);playSegs(await wordSegs(c))}
 function refresh(){renderStrip();renderFrames();renderTabs();renderGrid()}
 function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}
 function insertCard(id,idx){
@@ -423,7 +435,12 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#frames').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.neg){strip.neg=!strip.neg}else{if(b.disabled)return;strip.frame=b.dataset.f;if(K.FRAMES.find(f=>f.id===strip.frame).noNeg)strip.neg=false}
   refresh()});
-$('#speak').addEventListener('click',async()=>{ac();const segs=await sentenceSegs();if(!segs.length)return;const done=await playSegs(segs,$('#speak'));if(done&&S.set.clearAfter){strip.items=[];strip.neg=false;refresh()}});
+async function waitVoice(btn){
+  const p=packs[S.set.voice];if(!p||p.idx&&p.bin)return;
+  const lbl=btn.innerHTML;btn.innerHTML='⏳<small>дауыс жүктелуде</small>';
+  await p.ready;btn.innerHTML=lbl;
+}
+$('#speak').addEventListener('click',async()=>{unlockAudio();await waitVoice($('#speak'));const segs=await sentenceSegs();if(!segs.length)return;const done=await playSegs(segs,$('#speak'));if(done&&S.set.clearAfter){strip.items=[];strip.neg=false;refresh()}});
 $('#back').addEventListener('click',()=>{strip.items.pop();refresh()});
 $('#clear').addEventListener('click',()=>{stopAll();strip.items=[];strip.neg=false;refresh()});
 
