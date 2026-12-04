@@ -65,9 +65,10 @@ header{display:flex;align-items:center;gap:6px;flex:none}
 /* page bar + grid */
 .pbar{flex:none;display:flex;align-items:center;gap:8px;min-height:28px;font-weight:900;font-size:15px}
 .backb{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:900;font-size:15px;color:var(--ink)}
+.morehint{flex:none;font-size:13px;font-weight:800;color:var(--markT);background:var(--mark);border-radius:999px;padding:4px 10px}
 .pdot{width:12px;height:12px;border-radius:4px;background:var(--pc)}
 .edit-ban{flex:none;display:flex;align-items:center;gap:8px;background:var(--mark);color:var(--markT);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px}
-.grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(54px,1fr));gap:6px;min-height:0}
+.grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:var(--rowh,minmax(54px,1fr));gap:6px;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-bottom:2px}
 .cell{position:relative;border-radius:14px;border:2.5px solid var(--c,transparent);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;box-shadow:0 2px 0 color-mix(in srgb,var(--c,#000) 45%,transparent);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s}
 .cell .e{font-size:clamp(24px,min(5.4vw,4.6vh),48px);line-height:1.05}
 .cell img{width:62%;height:52%;object-fit:cover;border-radius:8px}
@@ -160,7 +161,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px}
 
   <div class="demo-bar" id="demoBar" hidden><span id="demoText" class="grow"></span><button class="btn" id="demoStop" style="min-height:36px;padding:4px 12px;color:var(--ink)">Тоқтату</button></div>
   <div class="edit-ban" id="editBan" hidden><span class="grow">✎ Өзгерту үшін картаны басыңыз</span><button class="btn" id="editNew" style="min-height:38px;padding:4px 12px;color:var(--ink)">＋ Жаңа карта</button><button class="btn primary" id="editDone" style="min-height:38px;padding:4px 14px">Дайын</button></div>
-  <div class="pbar"><button class="backb" id="backPage" hidden aria-label="Артқа">← Артқа</button><span class="pdot" id="pdot"></span><span id="ptitle" class="grow"></span><button class="backb" id="homePage" hidden aria-label="Басты бет">🏠 Басты</button></div>
+  <div class="pbar"><button class="backb" id="backPage" hidden aria-label="Артқа">← Артқа</button><span class="pdot" id="pdot"></span><span id="ptitle" class="grow"></span><span class="morehint" id="moreHint" hidden>⬇ төменде тағы бар</span><button class="backb" id="homePage" hidden aria-label="Басты бет">🏠 Басты</button></div>
   <main class="grid" id="grid" aria-label="Сөздер"></main>
 </div>
 
@@ -328,9 +329,19 @@ function cellHTML(id, i) {
   const label = c.kind === 'home' ? 'Басты' : c.text;
   return `<button class="${cls}" data-slot="${i}" style="--c:${colorOf(c)}" ${off ? 'aria-disabled="true"' : ''}>${pic(c)}<span class="t">${esc(label)}</span>${c.audio ? '<i class="dot" aria-hidden="true"></i>' : ''}${edit && c.kind === 'folder' ? '<span class="fedit" data-fedit="1">✎</span>' : ''}</button>`;
 }
+/* a page can grow past 30 cards: it gets a new row of 5 and the grid scrolls; rows keep the size of a 6-row page */
+function grow(pid) { const sl = page(pid).slots; for (let k = 0; k < K.COLS; k++) sl.push(null); }
+function trim(pid) { const sl = page(pid).slots; while (sl.length > K.SLOTS && sl.slice(-K.COLS).every(x => !x || !card(x))) sl.splice(-K.COLS); }
+function sizeRows() { const g = $('#grid'); const h = g.clientHeight; if (h > 0) g.style.setProperty('--rowh', Math.max(54, Math.floor((h - 6 * 5) / K.ROWS)) + 'px'); moreHint(); }
+function moreHint() { const g = $('#grid'); $('#moreHint').hidden = !(g.scrollHeight - g.scrollTop - g.clientHeight > 8); }
+document.querySelector('#grid').addEventListener('scroll', moreHint, { passive: true });
+try { new ResizeObserver(sizeRows).observe(document.querySelector('#grid')); } catch (e) { addEventListener('resize', sizeRows); }
 function renderGrid() {
   const p = page(cur) || page('home'); if (!page(cur)) cur = 'home';
-  $('#grid').innerHTML = p.slots.map(cellHTML).join('');
+  const slots = [...p.slots];
+  if (edit && !slots.some(x => !x || !card(x))) for (let k = 0; k < K.COLS; k++) slots.push(null);   // room to add one more
+  const g = $('#grid'), keep = g.dataset.page === cur ? g.scrollTop : 0;   // stay where you were unless the page changed
+  g.innerHTML = slots.map(cellHTML).join(''); g.dataset.page = cur; g.scrollTop = keep; sizeRows();
   $('#ptitle').textContent = (p.e ? p.e + ' ' : '') + p.name;
   $('#pdot').style.setProperty('--pc', okColor(p.color));
   $('#backPage').hidden = cur === 'home';
@@ -381,6 +392,7 @@ $('#grid').addEventListener('click', e => {
   const i = +b.dataset.slot, id = page(cur).slots[i];
   if (demo) return;
   if (edit) {
+    if (i >= page(cur).slots.length) grow(cur);
     const c = id && card(id);
     if (c && c.kind === 'home') { go('home'); return; }
     if (c && c.kind === 'folder' && !e.target.closest('[data-fedit]')) { go(c.page); return; }
@@ -536,7 +548,7 @@ function openSettings() {
   $('#sImp').onchange = importData;
   $('#sReset').onclick = e => armed(e.currentTarget, () => { const keep = S.set; S = defaults(); S.set = keep; cur = 'home'; clearAll(); save(); render(); $('#sMsg').textContent = 'Бастапқы карталар қайтарылды.'; });
 }
-$('#editDone').addEventListener('click', () => { edit = false; render(); });
+$('#editDone').addEventListener('click', () => { edit = false; S.order.forEach(id => page(id) && trim(id)); save(); render(); });
 $('#editNew').addEventListener('click', () => openEditor(cur, null));
 
 /* backup */
@@ -568,7 +580,7 @@ async function importData(e) {
     const pages = {};
     for (const [id, p] of Object.entries(d.pages)) {
       if (!p || !Array.isArray(p.slots)) continue;
-      pages[s(id)] = { name: s(p.name || ''), e: s(p.e || ''), color: okColor(p.color), slots: Array.from({ length: K.SLOTS }, (_, i) => p.slots[i] && cards[p.slots[i]] ? s(p.slots[i]) : null) };
+      pages[s(id)] = { name: s(p.name || ''), e: s(p.e || ''), color: okColor(p.color), slots: Array.from({ length: Math.min(200, Math.max(K.SLOTS, Math.ceil(p.slots.length / K.COLS) * K.COLS)) }, (_, i) => p.slots[i] && cards[p.slots[i]] ? s(p.slots[i]) : null) };
     }
     if (!pages.home) throw 0;
     S = { v: 4, cards, pages, order: Object.keys(pages), set: { ...base.set, ...(d.set || {}) } };
@@ -619,7 +631,7 @@ function defaultKind(p) { const pg = page(p); if (p === 'home') return 'phrase';
   return Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || 'phrase'; }
 function defaultSem(p) { const n = page(p).slots.map(card).find(c => c && c.kind === 'noun'); return n ? n.sem : 'thing'; }
 const pageList = () => S.order.filter(id => page(id)).map(id => [id, (page(id).e ? page(id).e + ' ' : '') + page(id).name]);
-const firstEmpty = pid => page(pid).slots.findIndex(x => !x || !card(x));
+function firstEmpty(pid) { let i = page(pid).slots.findIndex(x => !x || !card(x)); if (i < 0) { i = page(pid).slots.length; grow(pid); } return i; }
 function flash(pid, id) { go(pid); setTimeout(() => { const el = cellOf(id); if (el) { el.classList.add('demo'); setTimeout(() => el.classList.remove('demo'), 1600); } }, 50); }
 
 /* slot === null: a new card from the "+ Жаңа карта" button (goes to the first free place of the chosen folder) */
@@ -687,11 +699,11 @@ function openEditor(p, slot) {
   if (!isNew) {
     sheet.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
       const d = +b.dataset.mv, to = slot + d;
-      if (to < 0 || to >= K.SLOTS || (d === 1 && slot % K.COLS === K.COLS - 1) || (d === -1 && slot % K.COLS === 0)) return;
+      if (to < 0 || to >= pg.slots.length || (d === 1 && slot % K.COLS === K.COLS - 1) || (d === -1 && slot % K.COLS === 0)) return;
       const sl = pg.slots; [sl[slot], sl[to]] = [sl[to], sl[slot]]; save(); renderGrid(); closeM(); openEditor(p, to);
       setTimeout(() => { const det = sheet.querySelector('details.more'); if (det) det.open = true; }, 0);
     });
-    $('#eDel').onclick = e => armed(e.currentTarget, () => { pg.slots[slot] = null; save(); closeM(); renderGrid(); });
+    $('#eDel').onclick = e => armed(e.currentTarget, () => { pg.slots[slot] = null; trim(p); save(); closeM(); renderGrid(); });
   }
   $('#eSave').onclick = () => {
     const k = isNew ? $('#eKind').value : c.kind, t = $('#eText').value.trim();
@@ -702,7 +714,6 @@ function openEditor(p, slot) {
     let dest = null;
     if (isNew) { dest = (slot != null && tp === p) ? slot : firstEmpty(tp); }
     else if (tp !== p) { dest = firstEmpty(tp); }
-    if ((isNew || tp !== p) && (dest == null || dest < 0)) { $('#eErr').textContent = '«' + page(tp).name + '» папкасында бос орын жоқ. Алдымен бір картаны алып тастаңыз.'; return; }
     c.text = t; c.e = $('#eE').value.trim(); c.kind = k;
     if ($('#eHide')) c.hidden = $('#eHide').checked;
     if (k === 'noun') c.sem = $('#eSem').value; else delete c.sem;
@@ -716,7 +727,7 @@ function openEditor(p, slot) {
     }
     S.cards[c.id] = c;
     if (isNew) page(tp).slots[dest] = c.id;
-    else if (tp !== p) { pg.slots[slot] = null; page(tp).slots[dest] = c.id; }
+    else if (tp !== p) { pg.slots[slot] = null; page(tp).slots[dest] = c.id; trim(p); }
     save(); closeM(); render();
     if (isNew || tp !== p) { flash(tp, c.id); toast(isNew ? 'Карта қосылды: ' + page(tp).name : 'Карта көшірілді: ' + page(tp).name); }
   };
