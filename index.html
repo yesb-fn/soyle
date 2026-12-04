@@ -86,6 +86,16 @@ header{display:flex;align-items:center;gap:6px;flex:none}
 .demo{outline:4px solid var(--acc);outline-offset:2px;animation:ring .8s ease-in-out infinite}
 @keyframes ring{50%{outline-color:transparent}}
 .shake{animation:shake .32s}@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+.fedit{position:absolute;top:3px;right:3px;background:#fff;color:#a3301a;border-radius:8px;padding:1px 7px;font-size:13px;font-weight:900;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.edit .cell.folder::after,.edit .cell.home::after{content:none}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#1d1b18;color:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+.picbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+.picbtns .btn{min-height:48px}
+details.more{border:2px solid var(--line);border-radius:14px;padding:4px 12px}
+details.more summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--soft)}
+details.more[open]{padding-bottom:12px}
+details.more>div{display:flex;flex-direction:column;gap:10px}
+.prev.big{width:112px;height:112px;font-size:64px}
 .demo-bar{flex:none;display:flex;align-items:center;gap:8px;background:var(--acc);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800}
 /* sheets */
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;padding:10px}
@@ -128,11 +138,10 @@ header{display:flex;align-items:center;gap:6px;flex:none}
 <div class="app" id="app">
   <header>
     <div class="logo">Сөйле</div>
-    <span class="vchip" id="vchip">Дауыс жүктелуде…</span>
     <span class="grow"></span>
     <button class="hb" id="introBtn" aria-label="Таныстыру карточкасы"><span class="e" aria-hidden="true">🪪</span><span class="lbl">Мен туралы</span></button>
     <button class="hb" id="learnBtn" aria-label="Үйрету: мысалдарды көрсету"><span class="e" aria-hidden="true">🎓</span><span class="lbl">Үйрету</span></button>
-    <button class="hb" id="setBtn" aria-label="Баптаулар: басып ұстап тұрыңыз" title="Ашу үшін 1 секунд басып ұстаңыз"><span class="e" aria-hidden="true">⚙️</span></button>
+    <button class="hb" id="setBtn" aria-label="Ата-ана: басып ұстап тұрыңыз" title="Ашу үшін 1 секунд басып ұстаңыз"><span class="e" aria-hidden="true">⚙️</span><span class="lbl">Ата-ана</span></button>
   </header>
 
   <section class="msg" aria-label="Хабарлама">
@@ -149,7 +158,7 @@ header{display:flex;align-items:center;gap:6px;flex:none}
   </section>
 
   <div class="demo-bar" id="demoBar" hidden><span id="demoText" class="grow"></span><button class="btn" id="demoStop" style="min-height:36px;padding:4px 12px;color:var(--ink)">Тоқтату</button></div>
-  <div class="edit-ban" id="editBan" hidden><span class="grow">Өңдеу: картаны басып өзгертіңіз, бос орынға «+» басып жаңасын қосыңыз.</span><button class="btn primary" id="editDone" style="min-height:36px;padding:4px 14px">Дайын</button></div>
+  <div class="edit-ban" id="editBan" hidden><span class="grow">✎ Өзгерту үшін картаны басыңыз</span><button class="btn" id="editNew" style="min-height:38px;padding:4px 12px;color:var(--ink)">＋ Жаңа карта</button><button class="btn primary" id="editDone" style="min-height:38px;padding:4px 14px">Дайын</button></div>
   <div class="pbar"><span class="pdot" id="pdot"></span><span id="ptitle"></span></div>
   <main class="grid" id="grid" aria-label="Сөздер"></main>
 </div>
@@ -200,7 +209,8 @@ const decode = (a, buf) => new Promise((res, rej) => { try { const p = a.decodeA
 
 const VOICES = { iseke: 'Исеке · ер дауысы', m2: 'Ер дауысы 2', raya: 'Рая · әйел дауысы' };
 const packs = {};
-const vchip = t => { $('#vchip').textContent = t; };
+let vstatus = ''; const vchip = t => { vstatus = t; const ph = $('#chips .ph'); if (ph) ph.textContent = phText(); };
+const phText = () => /жүктел/.test(vstatus) ? vstatus : 'Сөздерді басыңыз — сөйлем осында құралады';
 function loadPack(v) {
   if (packs[v]) return packs[v];
   const p = packs[v] = { idx: null, bin: null, cache: new Map() };
@@ -287,7 +297,7 @@ function renderMsg() {
     h += itemObjs().map((c, i) => chip(c, `data-i="${i}"`)).join('');
     if (strip.neg) { const nc = Object.values(S.cards).find(c => c.kind === 'neg'); if (nc) h += chip(nc, 'data-x="neg"'); }
   }
-  $('#chips').innerHTML = h || '<span class="ph">Сөздерді басыңыз — сөйлем осында құралады</span>';
+  $('#chips').innerHTML = h || `<span class="ph">${esc(phText())}</span>`;
   const ch = $('#chips'); ch.scrollLeft = ch.scrollWidth;
   const r = built();
   $('#sentence').innerHTML = r.tokens.map((t, i) => {
@@ -315,7 +325,7 @@ function cellHTML(id, i) {
   if (off) cls += ' no';
   if (c.hidden) cls += ' hid';
   const label = c.kind === 'home' ? 'Басты' : c.text;
-  return `<button class="${cls}" data-slot="${i}" style="--c:${colorOf(c)}" ${off ? 'aria-disabled="true"' : ''}>${pic(c)}<span class="t">${esc(label)}</span>${c.audio ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`;
+  return `<button class="${cls}" data-slot="${i}" style="--c:${colorOf(c)}" ${off ? 'aria-disabled="true"' : ''}>${pic(c)}<span class="t">${esc(label)}</span>${c.audio ? '<i class="dot" aria-hidden="true"></i>' : ''}${edit && c.kind === 'folder' ? '<span class="fedit" data-fedit="1">✎</span>' : ''}</button>`;
 }
 function renderGrid() {
   const p = page(cur) || page('home'); if (!page(cur)) cur = 'home';
@@ -360,7 +370,12 @@ $('#grid').addEventListener('click', e => {
   const b = e.target.closest('[data-slot]'); if (!b) return;
   const i = +b.dataset.slot, id = page(cur).slots[i];
   if (demo) return;
-  if (edit) return openEditor(cur, i);
+  if (edit) {
+    const c = id && card(id);
+    if (c && c.kind === 'home') { go('home'); return; }
+    if (c && c.kind === 'folder' && !e.target.closest('[data-fedit]')) { go(c.page); return; }
+    return openEditor(cur, i);
+  }
   if (!id || !card(id) || card(id).hidden) return;
   unlockAudio(); press(id, b);
 });
@@ -404,6 +419,9 @@ function openM(html) { sheet.innerHTML = html; modal.hidden = false; sheet.scrol
 modal.addEventListener('click', e => { if (e.target === modal) closeM(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!modal.hidden) closeM(); else if (!$('#intro').hidden) $('#intro').hidden = true; } });
 function armed(btn, fn) { if (btn.classList.contains('armed')) { btn.classList.remove('armed'); fn(); } else { btn.classList.add('armed'); btn.dataset.t = btn.textContent; btn.textContent = 'Растау үшін тағы басыңыз'; setTimeout(() => { if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = btn.dataset.t; } }, 3500); } }
+
+let toastT = null;
+function toast(t) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); } el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600); }
 
 /* ================= intro card for strangers ================= */
 $('#introBtn').addEventListener('click', () => {
@@ -463,36 +481,35 @@ $('#demoStop').addEventListener('click', () => { if (demo) demo.stop = true; dem
 const sb = $('#setBtn'); let ht = null;
 sb.addEventListener('pointerdown', () => { sb.classList.add('hold'); ht = setTimeout(() => { sb.classList.remove('hold'); openSettings(); }, 1000); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => sb.addEventListener(ev, () => { clearTimeout(ht); sb.classList.remove('hold'); }));
-sb.addEventListener('click', e => { if (e.detail === 0) openSettings(); });
+let pressT = 0; sb.addEventListener('pointerdown', () => { pressT = Date.now(); });
+sb.addEventListener('click', e => { if (e.detail === 0) return openSettings(); if (Date.now() - pressT < 900 && modal.hidden) toast('Ата-ана баптаулары: батырманы 1 секунд басып ұстаңыз'); });
 sb.addEventListener('contextmenu', e => e.preventDefault());
 let dl = null; (async () => { try { if (window.claude && claude.use) dl = await claude.use('downloads'); } catch (e) {} })();
 function openSettings() {
   const st = S.set;
-  openM(`<h2>⚙️ Баптаулар</h2>
-  <h3>Дауыс (ISSAI KazakhTTS)</h3>
+  openM(`<h2>⚙️ Ата-ана баптаулары</h2>
+  <button class="btn primary" id="sEdit" style="min-height:56px;font-size:17px">✎ Карталарды өзгерту / қосу</button>
+  <h3>🔊 Дауыс</h3>
   <div class="opts">${Object.entries(VOICES).map(([k, n]) => `<label><input type="radio" name="voice" value="${k}" ${st.voice === k ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>
-  <div class="row"><button class="btn" id="sTest">🔊 Тыңдап көру</button></div>
-  <h3>Түр</h3>
-  <div class="opts">${[['auto', 'Автоматты'], ['light', 'Ашық'], ['dark', 'Күңгірт']].map(([k, n]) => `<label><input type="radio" name="theme" value="${k}" ${st.theme === k ? 'checked' : ''}>${n}</label>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="sTap" ${st.speakTap ? 'checked' : ''}> Картаны басқанда сөзді айту</label>
-  <label class="chk"><input type="checkbox" id="sClear" ${st.clearAfter ? 'checked' : ''}> Айтқаннан кейін хабарламаны тазалау</label>
-  <label class="chk"><input type="checkbox" id="sHome" ${st.goHome ? 'checked' : ''}> Сөз қосқаннан кейін басты бетке оралу</label>
-  <h3>WhatsApp</h3>
-  <label class="f">Хабарлама кімге барады (мысалы, анасының нөмірі)<input id="sWa" type="tel" inputmode="tel" placeholder="+7 7XX XXX XX XX" value="${esc(st.wa)}"></label>
-  <p class="hint" style="margin:0">Бос қалса, телефон кімге жіберуді өзі сұрайды.</p>
-  <h3>«Мен туралы» карточкасы 🪪</h3>
-  <label class="f">Аты<input id="sName" value="${esc(st.name)}" maxlength="40"></label>
-  <label class="f">Анасының (ата-анасының) нөмірі<input id="sPhone" type="tel" inputmode="tel" value="${esc(st.phone)}" maxlength="30"></label>
-  <h3>Карталар</h3>
-  <div class="row"><button class="btn primary" id="sEdit">✎ Өңдеу режимі</button></div>
-  <p class="hint" style="margin:0">Кез келген картаның сөзін, эмодзиін, фотосын және дауысын өзгертуге, жаңа карта мен бөлім қосуға, орнын ауыстыруға немесе жасыруға болады.</p>
-  <h3>Сақтық көшірме</h3>
-  <div class="row"><button class="btn" id="sExp">Файлға сақтау</button><label class="btn">Файлдан қалпына келтіру<input type="file" accept=".json,application/json" hidden id="sImp"></label><button class="btn danger" id="sReset">Бастапқы күйге</button></div>
-  <div class="hint" id="sMsg"></div>
-  <h3>Сөйле туралы</h3>
-  <p class="hint" style="margin:0">Сөйлей алмайтын балалар мен жасөспірімдерге арналған тегін қазақша қолданба. Карталар әрдайым бір орында тұрады, сөйлем қазақ грамматикасымен дұрыс құралады, дауыс — ISSAI KazakhTTS. Деректер тек осы құрылғыда сақталады.<br>Бесплатное казахскоязычное AAC-приложение. Данные хранятся только на этом устройстве.</p>
+  <div class="row"><button class="btn" id="sTest">▶ Тыңдап көру</button><span class="hint" id="sVs"></span></div>
+  <h3>💬 WhatsApp: хабарлама кімге барады</h3>
+  <input id="sWa" type="tel" inputmode="tel" placeholder="+7 7XX XXX XX XX (анасының нөмірі)" value="${esc(st.wa)}">
+  <h3>🪪 «Мен туралы» карточкасы</h3>
+  <input id="sName" value="${esc(st.name)}" maxlength="40" placeholder="Аты">
+  <input id="sPhone" type="tel" inputmode="tel" value="${esc(st.phone)}" maxlength="30" placeholder="Анасының нөмірі">
+  <details class="more"><summary>Қосымша</summary><div>
+    <div class="opts">${[['auto', 'Автоматты түс'], ['light', 'Ашық'], ['dark', 'Күңгірт']].map(([k, n]) => `<label><input type="radio" name="theme" value="${k}" ${st.theme === k ? 'checked' : ''}>${n}</label>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="sTap" ${st.speakTap ? 'checked' : ''}> Картаны басқанда сөзді айту</label>
+    <label class="chk"><input type="checkbox" id="sClear" ${st.clearAfter ? 'checked' : ''}> Айтқаннан кейін хабарламаны тазалау</label>
+    <label class="chk"><input type="checkbox" id="sHome" ${st.goHome ? 'checked' : ''}> Сөз қосқаннан кейін басты бетке оралу</label>
+    <div class="row"><button class="btn" id="sExp">Сақтық көшірме</button><label class="btn">Көшірмеден қалпына келтіру<input type="file" accept=".json,application/json" hidden id="sImp"></label></div>
+    <button class="btn danger" id="sReset">Бастапқы күйге қайтару</button>
+    <div class="hint" id="sMsg"></div>
+    <p class="hint" style="margin:0">Сөйле — сөйлей алмайтын балалар мен жасөспірімдерге арналған тегін қазақша қолданба. Дауыс: ISSAI KazakhTTS. Деректер тек осы құрылғыда сақталады.<br>Бесплатное казахскоязычное AAC-приложение. Данные хранятся только на этом устройстве.</p>
+  </div></details>
   <div class="row"><span class="grow"></span><button class="btn primary" id="sDone">Дайын</button></div>`);
-  sheet.querySelectorAll('[name=voice]').forEach(r => r.onchange = () => { S.set.voice = r.value; save(); const p = loadPack(r.value); p.ready.then(() => { if (p.idx && S.set.voice === r.value) vchip(VOICES[r.value] + ' · ISSAI'); }); });
+  const vs = () => { const el = $('#sVs'); if (el) el.textContent = vstatus; }; vs();
+  sheet.querySelectorAll('[name=voice]').forEach(r => r.onchange = () => { S.set.voice = r.value; save(); const p = loadPack(r.value); vs(); p.ready.then(() => { if (p.idx && S.set.voice === r.value) vchip(VOICES[r.value] + ' · ISSAI'); vs(); }); });
   sheet.querySelectorAll('[name=theme]').forEach(r => r.onchange = () => { S.set.theme = r.value; applyTheme(); save(); });
   $('#sTest').onclick = async () => { unlockAudio(); const p = loadPack(S.set.voice); await p.ready; playSegs(await textSegs('Сәлеметсіз бе!')); };
   $('#sTap').onchange = e => { S.set.speakTap = e.target.checked; save(); };
@@ -508,6 +525,7 @@ function openSettings() {
   $('#sReset').onclick = e => armed(e.currentTarget, () => { const keep = S.set; S = defaults(); S.set = keep; cur = 'home'; clearAll(); save(); render(); $('#sMsg').textContent = 'Бастапқы карталар қайтарылды.'; });
 }
 $('#editDone').addEventListener('click', () => { edit = false; render(); });
+$('#editNew').addEventListener('click', () => openEditor(cur, null));
 
 /* backup */
 const b2d = b => new Promise(r => { if (!b) return r(null); const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(null); f.readAsDataURL(b); });
@@ -550,25 +568,27 @@ async function importData(e) {
 
 /* ================= recorder ================= */
 async function startRec(el, done, msg) {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { msg('Бұл жерде микрофон жабық. «📱 Диктофон» батырмасын басыңыз.'); return; }
-  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { msg('Микрофонға рұқсат берілмеді. «📱 Диктофон» немесе «Аудио файл» арқылы қосыңыз.'); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { msg('Бұл браузер дауыс жазбайды. Төмендегі «аудио файлды таңдау» арқылы қосыңыз.'); return; }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { msg('Микрофонға рұқсат берілмеді. Телефон баптауларында браузерге микрофонды рұқсат етіңіз.'); return; }
   const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
   const ch = []; let r; try { r = new MediaRecorder(st, type ? { mimeType: type } : undefined); } catch (e) { st.getTracks().forEach(t => t.stop()); msg('Жазу басталмады.'); return; }
   rec = r; recEl = el; r.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
   r.onstop = () => { st.getTracks().forEach(t => t.stop()); const b = new Blob(ch, { type: r.mimeType || type || 'audio/webm' }); rec = null; recEl = null; done(b.size ? b : null); };
-  r.start(); setTimeout(() => { if (rec === r) r.stop(); }, 8000);
+  r.start(); setTimeout(() => { if (rec === r) r.stop(); }, 10000);
 }
 function recUI(el, get, set, getText) {
   const draw = m => { const has = !!get(), on = rec && recEl === el, t = getText(), issai = t && hasClip(t);
-    el.innerHTML = `<b>Дауыс</b>
-    <div class="row">${has ? '<button type="button" class="btn" data-r="play">▶ Өз дауысы</button>' : ''}${issai ? '<button type="button" class="btn ghost" data-r="issai">▶ ISSAI</button>' : ''}</div>
-    <div class="row"><button type="button" class="btn ${on ? 'danger armed' : 'primary'}" data-r="rec">${on ? '■ Тоқтату' : '● Жазу'}</button>
-    <label class="btn">📱 Диктофон<input type="file" accept="audio/*" capture hidden data-r="file"></label>
-    <label class="btn ghost">Аудио файл<input type="file" accept="audio/*" hidden data-r="file"></label>
-    ${has ? '<button type="button" class="btn danger" data-r="del">Өшіру</button>' : ''}</div><div class="hint" data-r="msg"></div>`;
-    el.querySelector('[data-r=msg]').textContent = m || (on ? 'Жазылуда… анық айтыңыз (ең көбі 8 секунд)' : has ? 'Өз дауысы жазылған ✓ — осы ойнатылады.' : issai ? 'Қазір ISSAI дауысы оқиды.' : 'Бұл сөзге ISSAI дауысы жоқ — өз дауысыңызды жазуды ұсынамыз.'); };
+    el.innerHTML = `<b>🔊 Дауыс</b>
+    <div class="row">
+      <button type="button" class="btn ${on ? 'danger armed' : 'primary'}" data-r="rec" style="min-height:50px;font-size:16px">${on ? '■ Тоқтату' : '🎙️ Өз дауысымды жазу'}</button>
+      ${has ? '<button type="button" class="btn" data-r="play">▶ Тыңдау</button>' : issai ? '<button type="button" class="btn" data-r="issai">▶ Тыңдау</button>' : ''}
+      ${has ? '<button type="button" class="btn danger" data-r="del">Өшіру</button>' : ''}
+    </div>
+    <div class="hint" data-r="msg"></div>
+    <label class="hint" style="text-decoration:underline;cursor:pointer;align-self:flex-start">немесе аудио файлды таңдау<input type="file" accept="audio/*" hidden data-r="file"></label>`;
+    el.querySelector('[data-r=msg]').textContent = m || (on ? 'Жазылуда… сөзді анық айтыңыз, сосын «Тоқтату» басыңыз.' : has ? 'Өз дауысыңыз жазылған ✓' : issai ? 'Қазір ISSAI дауысы оқиды. Қаласаңыз, өз дауысыңызды жазыңыз.' : 'Бұл сөзге дайын дауыс жоқ — өз дауысыңызды жазыңыз.'); };
   el.onclick = async e => { const b = e.target.closest('button[data-r]'); if (!b) return; const r = b.dataset.r;
-    if (r === 'rec') { if (rec && recEl === el) { rec.stop(); return; } if (rec) return; await startRec(el, blob => { if (blob) set(blob); draw(); }, m => draw(m)); if (rec && recEl === el) draw(); }
+    if (r === 'rec') { if (rec && recEl === el) { rec.stop(); return; } if (rec) return; await startRec(el, blob => { if (blob) { set(blob); blobBuf(blob).then(buf => buf && playSegs([{ buf }])); } draw(); }, m => draw(m)); if (rec && recEl === el) draw(); }
     if (r === 'play') { unlockAudio(); const buf = await blobBuf(get()); if (buf) playSegs([{ buf }]); else draw('Бұл аудионы ашу мүмкін болмады.'); }
     if (r === 'issai') { unlockAudio(); const buf = await clip(K.key(getText())); if (buf) playSegs([{ buf }]); }
     if (r === 'del') { set(null); draw(); } };
@@ -580,86 +600,113 @@ function recUI(el, get, set, getText) {
 }
 
 /* ================= editor ================= */
-function toImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, 320 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); res(cv.toDataURL('image/jpeg', .85)); }; im.onerror = () => { URL.revokeObjectURL(u); rej(); }; im.src = u; }); }
-const KIND_LABEL = { noun: 'Зат, адам, орын (сөйлемге қосылады)', adj: 'Сипат: түс, өлшем', verb: 'Іс-әрекет (етістік)', phrase: 'Дайын фраза (бірден айтылады)', folder: 'Жаңа бөлім (папка)' };
-function defaultKind(p) { const pg = page(p); const ids = pg.slots.filter(Boolean).map(card).filter(c => c && ['noun', 'adj', 'verb', 'phrase'].includes(c.kind));
-  const cnt = {}; ids.forEach(c => cnt[c.kind] = (cnt[c.kind] || 0) + 1); return Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || 'phrase'; }
+function toImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); res(cv.toDataURL('image/jpeg', .85)); }; im.onerror = () => { URL.revokeObjectURL(u); rej(); }; im.src = u; }); }
+const KIND_LABEL = { noun: 'Зат, тамақ, адам, орын', adj: 'Сипат: түс, өлшем', verb: 'Іс-әрекет (етістік)', phrase: 'Дайын фраза (бірден айтылады)', folder: 'Жаңа папка (бөлім)' };
+function defaultKind(p) { const pg = page(p); if (p === 'home') return 'phrase'; const cnt = {};
+  pg.slots.filter(Boolean).map(card).filter(c => c && ['noun', 'adj', 'verb', 'phrase'].includes(c.kind)).forEach(c => cnt[c.kind] = (cnt[c.kind] || 0) + 1);
+  return Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || 'phrase'; }
 function defaultSem(p) { const n = page(p).slots.map(card).find(c => c && c.kind === 'noun'); return n ? n.sem : 'thing'; }
+const pageList = () => S.order.filter(id => page(id)).map(id => [id, (page(id).e ? page(id).e + ' ' : '') + page(id).name]);
+const firstEmpty = pid => page(pid).slots.findIndex(x => !x || !card(x));
+function flash(pid, id) { go(pid); setTimeout(() => { const el = cellOf(id); if (el) { el.classList.add('demo'); setTimeout(() => el.classList.remove('demo'), 1600); } }, 50); }
+
+/* slot === null: a new card from the "+ Жаңа карта" button (goes to the first free place of the chosen folder) */
 function openEditor(p, slot) {
-  const pg = page(p), oldId = pg.slots[slot], old = oldId && card(oldId);
-  const isNew = !old, builtin = old && K.CARDS[oldId];
+  const pg = page(p), oldId = slot == null ? null : pg.slots[slot], old = oldId && card(oldId);
+  const isNew = !old;
   const c = old ? { ...old } : { id: uid(), kind: defaultKind(p), text: '', e: '', img: null, audio: null, sem: defaultSem(p) };
-  const fixedKind = !isNew;
+  const isFolder = () => (isNew ? $('#eKind').value : c.kind) === 'folder';
   const folderPage = c.kind === 'folder' ? page(c.page) : null;
-  openM(`<h2>${isNew ? 'Жаңа карта' : c.kind === 'home' ? '«Басты» батырмасы' : 'Картаны өзгерту'}</h2>
-  ${fixedKind ? '' : `<label class="f">Түрі<select id="eKind">${Object.entries(KIND_LABEL).map(([k, n]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
-  <label class="f" id="eTextL">${c.kind === 'folder' ? 'Бөлім атауы' : 'Сөз немесе фраза (қазақша)'}<input id="eText" maxlength="60" autocomplete="off"></label>
-  <div class="forms" id="eForms" hidden></div>
-  <label class="f" id="eSemL" hidden>Бұл не? (сөйлем дұрыс құралуы үшін)<select id="eSem">${Object.entries(K.SEMS).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
-  <label class="f" id="eWantL" hidden>«…ғым келеді» формасы<input id="eWant" maxlength="40" autocomplete="off"></label>
-  <div class="row">
-    <div class="prev" id="ePrev"></div>
-    <div style="display:flex;flex-direction:column;gap:8px;flex:1">
-      <label class="f">Эмодзи<input id="eE" maxlength="12" autocomplete="off"></label>
-      <div class="row"><label class="btn">📷 Фото<input type="file" accept="image/*" hidden id="eImg"></label><button type="button" class="btn ghost" id="eNoImg">Фотоны алу</button></div>
+  openM(`<h2>${isNew ? '＋ Жаңа карта' : c.kind === 'folder' ? '✎ Папканы өзгерту' : '✎ Картаны өзгерту'}</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="prev big" id="ePrev"></div>
+    <div class="picbtns">
+      <label class="btn primary">📷 Түсіру<input type="file" accept="image/*" capture="environment" hidden id="eCam"></label>
+      <label class="btn">🖼 Галерея<input type="file" accept="image/*" hidden id="eGal"></label>
+      <button type="button" class="btn" id="eEmoBtn">😀 Эмодзи</button>
+      <button type="button" class="btn ghost" id="eNoImg">Фотоны алу</button>
     </div>
   </div>
-  <label class="f" id="eColorL" hidden>Бөлім түсі<input type="color" id="eColor"></label>
+  <label class="f" id="eEL" hidden>Эмодзи<input id="eE" maxlength="12" autocomplete="off" placeholder="мысалы 🍎"></label>
+  <label class="f">${c.kind === 'folder' ? 'Папка атауы' : 'Сөз немесе фраза (қазақша)'}<input id="eText" maxlength="60" autocomplete="off" placeholder="${c.kind === 'folder' ? 'мысалы: Мектеп' : 'мысалы: шұжық'}"></label>
+  ${isNew ? `<label class="f">Түрі<select id="eKind">${Object.entries(KIND_LABEL).map(([k, n]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
+  <label class="f" id="ePageL">📁 Қай папкада тұрады<select id="ePage">${pageList().map(([id, n]) => `<option value="${esc(id)}" ${id === p ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+  <label class="f" id="eColorL" hidden>Папка түсі<input type="color" id="eColor"></label>
   <div class="box" id="eRec"></div>
-  ${isNew ? '' : `<div class="row"><div class="arrows" aria-label="Орнын ауыстыру"><span></span><button type="button" data-mv="-5" aria-label="Жоғары">▲</button><span></span><button type="button" data-mv="-1" aria-label="Солға">◀</button><span></span><button type="button" data-mv="1" aria-label="Оңға">▶</button><span></span><button type="button" data-mv="5" aria-label="Төмен">▼</button><span></span></div>
-    <div style="display:flex;flex-direction:column;gap:8px">${c.kind !== 'home' ? `<label class="chk"><input type="checkbox" id="eHide" ${c.hidden ? 'checked' : ''}> Баладан жасыру</label>` : ''}<button type="button" class="btn danger" id="eDel">Осы беттен алып тастау</button></div></div>`}
-  ${builtin && c.kind !== 'home' && c.kind !== 'folder' ? '<p class="hint" style="margin:0">Сөзді өзгертсеңіз, ISSAI дауысы болмауы мүмкін — онда өз дауысыңызды жазыңыз.</p>' : ''}
+  <details class="more"><summary>Қосымша баптаулар</summary><div>
+    <div class="forms" id="eForms" hidden></div>
+    <label class="f" id="eSemL" hidden>Бұл не? (сөйлем дұрыс құралуы үшін)<select id="eSem">${Object.entries(K.SEMS).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
+    <label class="f" id="eWantL" hidden>«…ғым келеді» формасы<input id="eWant" maxlength="40" autocomplete="off"></label>
+    ${isNew ? '' : `<div class="row"><span class="hint">Орнын жылжыту:</span><div class="arrows"><span></span><button type="button" data-mv="-5" aria-label="Жоғары">▲</button><span></span><button type="button" data-mv="-1" aria-label="Солға">◀</button><span></span><button type="button" data-mv="1" aria-label="Оңға">▶</button><span></span><button type="button" data-mv="5" aria-label="Төмен">▼</button><span></span></div></div>
+    <label class="chk"><input type="checkbox" id="eHide" ${c.hidden ? 'checked' : ''}> Баладан уақытша жасыру</label>`}
+  </div></details>
   <div class="err" id="eErr"></div>
-  <div class="row"><span class="grow"></span><button type="button" class="btn ghost" id="eCancel">Бас тарту</button><button type="button" class="btn primary" id="eSave">Сақтау</button></div>`);
-  $('#eText').value = c.kind === 'home' ? 'Басты' : c.text; $('#eE').value = c.e || ''; $('#eWant').value = c.want || '';
+  <div class="row">${isNew ? '' : '<button type="button" class="btn danger" id="eDel">Алып тастау</button>'}<span class="grow"></span><button type="button" class="btn ghost" id="eCancel">Бас тарту</button><button type="button" class="btn primary" id="eSave">Сақтау</button></div>`);
+
+  $('#eText').value = c.text; $('#eE').value = c.e || ''; $('#eWant').value = c.want || '';
   $('#eSem').value = c.sem || 'thing'; $('#eColor').value = okColor(folderPage ? folderPage.color : '#5f3dc4');
-  if (c.kind === 'home') { $('#eText').disabled = true; $('#eRec').hidden = true; }
-  const kindNow = () => fixedKind ? c.kind : $('#eKind').value;
-  let redraw = null;
+  if (c.e && !c.img) $('#eEL').hidden = false;
+  let redraw = null, kindTouched = false;
   const upd = () => {
-    const k = kindNow(), t = $('#eText').value.trim();
-    $('#eSemL').hidden = k !== 'noun'; $('#eWantL').hidden = !(k === 'verb' && !K.VERBS[t]); $('#eColorL').hidden = k !== 'folder';
-    $('#eRec').hidden = k === 'folder' || k === 'home';
+    const k = isNew ? $('#eKind').value : c.kind, t = $('#eText').value.trim();
+    $('#eSemL').hidden = k !== 'noun'; $('#eWantL').hidden = !(k === 'verb' && !K.VERBS[t]);
+    $('#eColorL').hidden = k !== 'folder'; $('#eRec').hidden = k === 'folder'; $('#ePageL').hidden = k === 'folder';
     $('#eWant').placeholder = K.wantOf(t || '…у');
     let fm = '';
     if (k === 'noun' && t) fm = 'Сөйлемде: ' + ['acc', 'dat', 'loc', 'ins'].map(x => esc(K.form({ ...c, text: t }, x))).join(' · ');
     if (k === 'verb' && t) fm = 'Сөйлемде: ' + esc(($('#eWant').value.trim() || K.wantOf(t)) + ' келеді');
     $('#eForms').hidden = !fm; $('#eForms').innerHTML = fm;
-    $('#ePrev').innerHTML = c.img ? `<img src="${esc(c.img)}" alt="">` : esc($('#eE').value || '⬜');
+    $('#ePrev').innerHTML = c.img ? `<img src="${esc(c.img)}" alt="">` : esc($('#eE').value || '🖼️');
+    $('#eNoImg').hidden = !c.img;
     if (redraw) redraw();
   };
   ['eText', 'eE', 'eWant'].forEach(x => $('#' + x).addEventListener('input', upd));
-  if (!fixedKind) $('#eKind').onchange = upd;
-  $('#eImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { c.img = await toImg(f); upd(); } catch (er) { $('#eErr').textContent = 'Суретті ашу мүмкін болмады.'; } };
+  if (isNew) {
+    $('#eKind').onchange = () => { kindTouched = true; upd(); };
+    $('#ePage').onchange = () => { const tp = $('#ePage').value; if (!kindTouched) $('#eKind').value = defaultKind(tp); $('#eSem').value = defaultSem(tp); upd(); };
+  }
+  const onPic = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { c.img = await toImg(f); upd(); } catch (er) { $('#eErr').textContent = 'Суретті ашу мүмкін болмады.'; } };
+  $('#eCam').onchange = onPic; $('#eGal').onchange = onPic;
+  $('#eEmoBtn').onclick = () => { $('#eEL').hidden = false; c.img = null; upd(); $('#eE').focus(); };
   $('#eNoImg').onclick = () => { c.img = null; upd(); };
   redraw = recUI($('#eRec'), () => c.audio, b => c.audio = b, () => $('#eText').value.trim());
   upd();
   $('#eCancel').onclick = closeM;
   if (!isNew) {
     sheet.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
-      const to = slot + (+b.dataset.mv);
-      if (to < 0 || to >= K.SLOTS || (b.dataset.mv === '1' && slot % K.COLS === K.COLS - 1) || (b.dataset.mv === '-1' && slot % K.COLS === 0)) return;
+      const d = +b.dataset.mv, to = slot + d;
+      if (to < 0 || to >= K.SLOTS || (d === 1 && slot % K.COLS === K.COLS - 1) || (d === -1 && slot % K.COLS === 0)) return;
       const sl = pg.slots; [sl[slot], sl[to]] = [sl[to], sl[slot]]; save(); renderGrid(); closeM(); openEditor(p, to);
+      setTimeout(() => { const det = sheet.querySelector('details.more'); if (det) det.open = true; }, 0);
     });
     $('#eDel').onclick = e => armed(e.currentTarget, () => { pg.slots[slot] = null; save(); closeM(); renderGrid(); });
   }
   $('#eSave').onclick = () => {
-    const k = kindNow(), t = $('#eText').value.trim();
-    if (!t) { $('#eErr').textContent = 'Сөзді жазыңыз.'; return; }
-    if (c.kind !== 'home') c.text = t;
-    c.e = $('#eE').value.trim(); c.kind = k;
+    const k = isNew ? $('#eKind').value : c.kind, t = $('#eText').value.trim();
+    if (!t) { $('#eErr').textContent = 'Сөзді жазыңыз.'; $('#eText').focus(); return; }
+    if (!c.img && !$('#eE').value.trim()) { $('#eErr').textContent = 'Фото немесе эмодзи қосыңыз.'; return; }
+    const tp = k === 'folder' ? (isNew ? 'home' : p) : $('#ePage').value;
+    // where does it go?
+    let dest = null;
+    if (isNew) { dest = (slot != null && tp === p) ? slot : firstEmpty(tp); }
+    else if (tp !== p) { dest = firstEmpty(tp); }
+    if ((isNew || tp !== p) && (dest == null || dest < 0)) { $('#eErr').textContent = '«' + page(tp).name + '» папкасында бос орын жоқ. Алдымен бір картаны алып тастаңыз.'; return; }
+    c.text = t; c.e = $('#eE').value.trim(); c.kind = k;
     if ($('#eHide')) c.hidden = $('#eHide').checked;
     if (k === 'noun') c.sem = $('#eSem').value; else delete c.sem;
-    if (k === 'verb' && !K.VERBS[t]) { const w = $('#eWant').value.trim(); if (w) c.want = w; else delete c.want; }
+    if (k === 'verb' && !K.VERBS[t]) { const w = $('#eWant').value.trim(); if (w) c.want = w; else delete c.want; } else delete c.want;
     if (k === 'folder') {
+      delete c.audio;
       if (isNew) { const pid = 'p' + uid(); c.page = pid; c.id = 'folder:' + pid;
         S.pages[pid] = { name: t, e: c.e, color: okColor($('#eColor').value), slots: Array.from({ length: K.SLOTS }, (_, i) => ['nav:home', 'frame:қалаймын', 'frame:керек', 'frame:ұнайды', 'neg:емес'][i] || null) };
         S.order.push(pid);
       } else { const fp = page(c.page); if (fp) { fp.name = t; fp.e = c.e; fp.color = okColor($('#eColor').value); } }
-      delete c.audio;
     }
-    S.cards[c.id] = c; if (isNew) pg.slots[slot] = c.id;
+    S.cards[c.id] = c;
+    if (isNew) page(tp).slots[dest] = c.id;
+    else if (tp !== p) { pg.slots[slot] = null; page(tp).slots[dest] = c.id; }
     save(); closeM(); render();
+    if (isNew || tp !== p) { flash(tp, c.id); toast(isNew ? 'Карта қосылды: ' + page(tp).name : 'Карта көшірілді: ' + page(tp).name); }
   };
 }
 
