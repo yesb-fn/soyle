@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#d9482b">
@@ -11,137 +11,117 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Сөйле — қазақша AAC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, warm, made for a child's hands; parents' tools stay out of the way
-   IDEA: a PECS communication book: colour-coded tab pages and a velcro sentence strip
-   PICTURE: the working board: strip and Speak on top, big symbol cards below
-   COLOUR and TYPE: warm paper ground, Fitzgerald-style colour per word type; Rubik
-   LAYOUT: strip + frames on top, core words row, tabs at the side (tablet) or on top (phone) */
-:root{color-scheme:light dark;--bg:light-dark(#f8f3ea,#16130f);--ink:light-dark(#1d1914,#f3ece0);--soft:light-dark(#6f6556,#b3a793);--panel:light-dark(#fff,#221e18);--line:light-dark(#e2d6c2,#3a3229);--strip:light-dark(#ece0c8,#2b251d);--velcro:light-dark(#d8c6a3,#463c2e);--acc:#d9482b;--accD:#a3301a;--mark:light-dark(#ffd8c9,#4a2318)}
+/* VOICE: calm, grown-up, made for a teenager's thumb; nothing childish, nothing flashy
+   IDEA: a communication board where every word lives in the same spot forever (motor planning)
+   PICTURE: the board itself: message bar on top, a fixed 5×6 grid of emoji words below
+   COLOUR and TYPE: warm paper (or night) ground, colour only as thin Fitzgerald-key outlines; Nunito
+   LAYOUT: header, message bar, page title, grid that fills the screen; tools hide behind a long press */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f3ec,#121212);--panel:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#1d1b18,#f1ede4);--soft:light-dark(#6b6355,#a9a196);
+  --line:light-dark(#e3dccd,#34312c);--chip:light-dark(#f1ebdf,#2a2723);--acc:#d9482b;--accD:#a3301a;--mark:light-dark(#ffe1d6,#4b2418);--markT:light-dark(#a3301a,#ffb59c);--wa:#1f9d55;
+  --k-phrase:light-dark(#c2255c,#f06595);--k-frame:light-dark(#d9482b,#ff8a65);--k-neg:light-dark(#495057,#adb5bd);--k-verb:light-dark(#2b8a3e,#69db7c);
+  --k-adj:light-dark(#1c6fc4,#74c0fc);--k-noun:light-dark(#e8590c,#ffa94d);--k-person:light-dark(#b07d00,#ffd43b);--k-home:light-dark(#495057,#ced4da)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.app{max-width:1240px;margin:0 auto;padding:8px max(1.6vw,8px) 32px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;align-items:center;gap:10px}
-.logo{flex:none;font-weight:800;font-size:24px;letter-spacing:-.4px;line-height:1}
-.vchip{flex:0 1 auto;font-size:13px;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app{max-width:1100px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:6px;flex:none}
+.logo{flex:none;font-weight:900;font-size:22px;letter-spacing:-.3px}
+.vchip{flex:0 1 auto;font-size:12px;font-weight:700;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grow{flex:1}
-.pbtn{flex:none;position:relative;overflow:hidden;border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;color:var(--soft);user-select:none;-webkit-user-select:none;touch-action:none;white-space:nowrap}
-.pbtn::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--acc)}
-.pbtn.hold::after{width:100%;transition:width 1.2s linear}
-.pbtn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-/* top bar */
-.top{background:var(--strip);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;position:sticky;top:4px;z-index:6;box-shadow:0 6px 16px -8px rgba(0,0,0,.25)}
-.strip{display:flex;gap:10px;align-items:stretch}
-.velcro{flex:1;position:relative;display:flex;gap:8px;overflow-x:auto;align-items:center;min-height:108px;padding:6px;border-radius:14px;background:repeating-linear-gradient(90deg,var(--velcro) 0 2px,transparent 2px 7px)}
-.hintE{color:var(--soft);font-size:15px;padding:6px 10px;background:var(--strip);border-radius:8px}
-.mini{flex:none;width:90px;height:94px;border-radius:12px;border:3px solid var(--c,#999);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-shadow:0 2px 0 rgba(0,0,0,.14)}
-.mini .e{font-size:40px;line-height:1}.mini img{width:54px;height:54px;object-fit:cover;border-radius:6px}
-.mini .t{font-size:13px;font-weight:600;text-align:center;line-height:1.1;overflow-wrap:break-word}
-.mini.fr{--c:var(--acc);border-style:dashed;width:auto;padding:4px 10px;cursor:default}
-.mini.fr .t{font-size:14px}
-.speak{flex:none;width:132px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:22px;box-shadow:0 4px 0 var(--accD);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.speak small{font-size:12px;font-weight:500;opacity:.85}
-.speak:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accD)}
-.speak.on{animation:pulse .9s ease-in-out infinite}
-@keyframes pulse{50%{filter:brightness(1.15)}}
-.sm{display:flex;flex-direction:column;gap:8px;flex:none}
-.sm button{flex:1;width:56px;border:2px solid var(--line);background:var(--panel);border-radius:14px;font-size:20px}
-.sentence{margin:0 4px;min-height:30px;font-size:clamp(19px,2.4vw,26px);font-weight:700;line-height:1.25}
-.sentence::first-letter{text-transform:uppercase}
-.sentence mark{background:var(--mark);color:light-dark(#a3301a,#ffb29a);border-radius:5px;padding:0 3px;box-shadow:inset 0 -2px 0 currentColor}
-.sentence .j{color:var(--soft);font-weight:500}
-.frames{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.fr-b{flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:6px 14px 6px 10px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:600;font-size:15px}
-.fr-b .e{font-size:22px}
-.fr-b.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.fr-b.neg{margin-left:auto;border-style:dashed}
-.fr-b.neg.on{background:#343a40;border-color:#343a40;color:#fff}
-/* core words */
-.core{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.cw{min-height:58px;border-radius:14px;border:3px solid var(--c);background:var(--panel);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;padding:4px 8px;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 55%,#000)}
-.cw .e{font-size:26px}.cw img{width:32px;height:32px;border-radius:6px;object-fit:cover}
-.cw:active,.cw.hit{transform:scale(.95)}
-/* board */
-.board{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0;align-items:start}
-.tabs{display:flex;flex-direction:column;gap:6px;padding-right:0}
-.tab{display:flex;align-items:center;gap:8px;min-height:52px;border:0;border-radius:14px 0 0 14px;padding:8px 10px;background:color-mix(in srgb,var(--c) 16%,var(--panel));border-left:6px solid var(--c);font-weight:600;font-size:15px;text-align:left}
-.tab .e{font-size:22px}
-.tab.on{background:var(--c);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.3)}
-.tab.add{--c:var(--line);color:var(--soft)}
-.page{background:var(--panel);border-radius:0 18px 18px 18px;border-left:6px solid var(--cc,#999);padding:12px;min-height:420px}
-.grid{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:10px}
-.card{position:relative;aspect-ratio:1/1.05;border-radius:16px;border:4px solid var(--c);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,#000);transition:transform .08s}
-.card:active,.card.hit{transform:scale(.95)}
-.card .e{font-size:clamp(30px,calc(36vw / var(--cols,5)),104px);line-height:1}
-.card img{width:80%;height:64%;object-fit:cover;border-radius:10px}
-.card .t{font-weight:600;font-size:clamp(13px,calc(12vw / var(--cols,5)),24px);text-align:center;line-height:1.1;overflow-wrap:break-word;hyphens:auto}
-.card.phrase .t{font-size:clamp(12px,calc(10vw / var(--cols,5)),20px)}
-.card .dot{position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;background:#2f9e44}
-.card{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.card.no{opacity:.25;filter:grayscale(.85);box-shadow:none}
-.card.lift{transform:scale(1.06);box-shadow:0 10px 24px rgba(0,0,0,.25)}
-.mini{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
-.mini.dragging{opacity:.25}
-.dragghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;transform:translate(-50%,-60%) rotate(-4deg) scale(1.08);box-shadow:0 14px 30px rgba(0,0,0,.35)!important;cursor:grabbing}
-.velcro.over{outline:4px dashed var(--acc);outline-offset:-4px}
-.caret{flex:none;width:6px;height:86px;border-radius:3px;background:var(--acc)}
-.shake{animation:shake .35s}
-@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.fr-b:disabled{opacity:.35}
-.tab.dim{opacity:.45}
-.card.add{order:-1;border-style:dashed;--c:var(--line);color:var(--soft);font-weight:600;box-shadow:none}
-.parent .card:not(.add)::before,.parent .cw::before{content:"✎";position:absolute;top:4px;left:7px;font-size:14px;color:var(--acc)}
-.cw{position:relative}
-/* parent tools */
-.pbar{display:none;background:var(--panel);border:2px solid var(--acc);border-radius:16px;padding:14px;gap:12px;flex-direction:column}
-.parent .pbar{display:flex}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:15px;cursor:pointer}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn.danger{border-color:#c92a2a;color:#c92a2a}.btn.danger.armed{background:#c92a2a;color:#fff}
-.btn.ghost{background:transparent}.btn:disabled{opacity:.4;cursor:default}
-.hint{font-size:14px;color:var(--soft)}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px}
-.set label{display:flex;flex-direction:column;gap:4px;font-size:14px}
-.set label.chk{flex-direction:row;align-items:center;gap:10px;font-size:15px}
-input[type=range]{width:100%;accent-color:var(--acc)}input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--acc)}
-.foot{font-size:13px;color:var(--soft);margin:4px}
-/* modal */
-.modal{position:fixed;inset:0;background:rgba(20,15,10,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:10px}
-.modal[hidden]{display:none}
-.sheet{width:min(580px,100%);max-height:92vh;overflow:auto;background:var(--panel);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.sheet h2{margin:0;font-size:22px}
-.sheet label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
-.sheet input:not([type=file]):not([type=checkbox]):not([type=radio]),.sheet select{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:17px;color:var(--ink)}
-.sheet input[type=color]{padding:2px;width:64px}
-.prev{flex:none;width:88px;height:88px;border-radius:12px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:50px;overflow:hidden}
-.prev img{width:100%;height:100%;object-fit:cover}
-.forms{font-size:15px;background:var(--bg);border-radius:10px;padding:8px 12px}
-.rec{border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.err{color:#c92a2a;font-size:14px;min-height:1em}
+.hb{flex:none;height:44px;min-width:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:13px;color:var(--soft);user-select:none;-webkit-user-select:none}
+.hb .e{font-size:20px;line-height:1}
+.hb.hold{position:relative;overflow:hidden}.hb.hold::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--acc);transform-origin:left;animation:fill 1s linear forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* message bar */
+.msg{flex:none;background:var(--panel);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 0 var(--line),0 6px 18px -12px rgba(0,0,0,.35)}
+.msgrow{display:flex;gap:6px;align-items:stretch}
+.chips{flex:1;display:flex;gap:5px;overflow-x:auto;align-items:center;min-height:62px;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chipc{flex:none;min-width:54px;max-width:96px;height:58px;padding:2px 6px;border-radius:10px;border:2.5px solid var(--c);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.chipc .e{font-size:24px;line-height:1}.chipc img{width:30px;height:30px;border-radius:6px;object-fit:cover}
+.chipc .t{font-size:11px;font-weight:800;line-height:1.05;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ph{color:var(--soft);font-size:14px;font-weight:700;padding:0 6px}
+.speak{flex:none;width:72px;border:0;border-radius:14px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:13px;box-shadow:0 3px 0 var(--accD)}
+.speak .e{font-size:24px;line-height:1}
+.speak:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accD)}
+.speak.on{animation:pulse .9s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.18)}}
+.sline{display:flex;align-items:center;gap:6px}
+.sentence{flex:1;font-size:clamp(17px,2.3vw,24px);font-weight:900;line-height:1.2;min-height:26px;cursor:pointer}
+.sentence mark{background:var(--mark);color:var(--markT);border-radius:5px;padding:0 3px}
+.sentence .j{color:var(--soft);font-weight:700}
+.sb{flex:none;width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--soft);text-decoration:none}
+.wa{flex:none;height:40px;padding:0 12px;border-radius:10px;background:var(--wa);color:#fff;display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px;text-decoration:none;border:0}
+.wa[aria-disabled=true]{opacity:.35;pointer-events:none}
+.wa svg{width:20px;height:20px}
+/* page bar + grid */
+.pbar{flex:none;display:flex;align-items:center;gap:8px;min-height:28px;font-weight:900;font-size:15px}
+.pdot{width:12px;height:12px;border-radius:4px;background:var(--pc)}
+.edit-ban{flex:none;display:flex;align-items:center;gap:8px;background:var(--mark);color:var(--markT);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(54px,1fr));gap:6px;min-height:0}
+.cell{position:relative;border-radius:14px;border:2.5px solid var(--c,transparent);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;box-shadow:0 2px 0 color-mix(in srgb,var(--c,#000) 45%,transparent);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s}
+.cell .e{font-size:clamp(24px,min(5.4vw,4.6vh),48px);line-height:1.05}
+.cell img{width:62%;height:52%;object-fit:cover;border-radius:8px}
+.cell .t{font-size:clamp(11px,min(2.6vw,1.9vh),17px);font-weight:800;line-height:1.05;text-align:center;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.cell.phrase .t{font-size:clamp(10px,min(2.3vw,1.7vh),15px)}
+.cell:active,.cell.hit{transform:scale(.94)}
+.cell.folder{background:var(--c);border-color:var(--c);color:#fff;border-radius:6px 14px 14px 14px}
+.cell.folder .t{text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.cell.home{background:var(--chip)}
+.cell.on{background:var(--mark)}
+.cell.no{opacity:.22;filter:grayscale(.9);box-shadow:none}
+.cell.empty{background:transparent;border:0;box-shadow:none}
+.edit .cell.empty{border:2px dashed var(--line);color:var(--soft);font-size:26px;font-weight:900}
+.edit .cell.hid{opacity:.4}
+.edit .cell:not(.empty)::after{content:"✎";position:absolute;top:2px;right:6px;font-size:12px;color:var(--acc);font-weight:900}
+.cell .dot{position:absolute;top:5px;left:5px;width:9px;height:9px;border-radius:50%;background:var(--wa)}
+.demo{outline:4px solid var(--acc);outline-offset:2px;animation:ring .8s ease-in-out infinite}
+@keyframes ring{50%{outline-color:transparent}}
+.shake{animation:shake .32s}@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+.demo-bar{flex:none;display:flex;align-items:center;gap:8px;background:var(--acc);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800}
+/* sheets */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+.sheet{width:min(560px,100%);max-height:92dvh;overflow:auto;background:var(--panel);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
 @media(min-width:700px){.modal{align-items:center}}
-@media(max-width:760px){
-  .board{grid-template-columns:minmax(0,1fr)}
-  .tabs{flex-direction:row;overflow-x:auto;position:static;padding-bottom:0}
-  .tab{flex:none;border-radius:14px 14px 0 0;border-left:0;border-bottom:5px solid var(--c);min-height:48px}
-  .page{border-radius:0 0 18px 18px;border-left:0;border-top:5px solid var(--cc,#999);padding:8px;min-height:300px}
-  .core{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cw{flex-direction:column;gap:2px;font-size:13px;min-height:64px;padding:4px 2px;text-align:center;overflow-wrap:anywhere}
-  .cw .e{font-size:24px}
-  .vchip{font-size:12px;padding:4px 8px}
-  .speak{width:96px;font-size:19px}.sm button{width:48px}
-  .velcro{min-height:100px}.mini{width:80px;height:88px}.mini .e{font-size:34px}
-  .fr-b.neg{margin-left:0}
-}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;color:var(--ink)}
-.note{font-size:14px;border-radius:10px;padding:8px 12px;background:var(--mark)}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}.card,.cw,.pbtn.hold::after{transition:none}.speak.on{animation:none}}
+.sheet h2{margin:0;font-size:21px}.sheet h3{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:15px;font-weight:800;text-decoration:none;color:inherit}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.danger{border-color:#c92a2a;color:#e03131}.btn.danger.armed{background:#c92a2a;color:#fff}
+.btn.ghost{background:transparent}.btn:disabled{opacity:.4}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--soft)}
+.sheet input:not([type=file]):not([type=checkbox]):not([type=radio]),.sheet select{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:17px;color:var(--ink);font-weight:700}
+.sheet input[type=color]{padding:2px;width:64px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.opts input{accent-color:var(--acc)}
+.hint{font-size:13px;color:var(--soft);font-weight:600}
+.prev{flex:none;width:86px;height:86px;border-radius:14px;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden}
+.prev img{width:100%;height:100%;object-fit:cover}
+.box{border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.forms{font-size:15px;font-weight:700;background:var(--bg);border-radius:10px;padding:8px 12px}
+.err{color:#e03131;font-size:14px;font-weight:700;min-height:1em}
+.arrows{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.arrows button{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-size:18px}
+/* intro card for strangers */
+.intro{position:fixed;inset:0;z-index:30;background:var(--panel);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));gap:14px;overflow:auto}
+.intro .big{font-size:clamp(26px,6.4vw,44px);font-weight:900;line-height:1.15}
+.intro .ru{font-size:clamp(17px,4vw,24px);font-weight:700;color:var(--soft);line-height:1.25}
+.intro .tel{display:inline-block;font-size:clamp(28px,7vw,46px);font-weight:900;color:var(--acc);text-decoration:none;letter-spacing:.5px}
+.learn-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:800;font-size:16px}
+.learn-item .e{font-size:26px}
+@media(max-width:420px){.hb .lbl{display:none}.speak{width:64px}.wa .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.cell,.hb.hold::after{transition:none;animation:none}.speak.on,.cell.demo{animation:none}}
 </style>
 </head>
 <body>
@@ -150,447 +130,553 @@ input[type=range]{width:100%;accent-color:var(--acc)}input[type=checkbox],input[
     <div class="logo">Сөйле</div>
     <span class="vchip" id="vchip">Дауыс жүктелуде…</span>
     <span class="grow"></span>
-    <button class="pbtn" id="pbtn" title="Кіру үшін 1 секунд басып ұстаңыз" aria-label="Ата-ана режимі: басып ұстап тұрыңыз">Ата-ана</button>
+    <button class="hb" id="introBtn" aria-label="Таныстыру карточкасы"><span class="e" aria-hidden="true">🪪</span><span class="lbl">Мен туралы</span></button>
+    <button class="hb" id="learnBtn" aria-label="Үйрету: мысалдарды көрсету"><span class="e" aria-hidden="true">🎓</span><span class="lbl">Үйрету</span></button>
+    <button class="hb" id="setBtn" aria-label="Баптаулар: басып ұстап тұрыңыз" title="Ашу үшін 1 секунд басып ұстаңыз"><span class="e" aria-hidden="true">⚙️</span></button>
   </header>
 
-  <section class="top" aria-label="Сөйлем">
-    <div class="strip">
-      <div class="velcro" id="velcro"></div>
-      <button class="speak" id="speak">▶ Айту<small>сөйлемді</small></button>
-      <div class="sm"><button id="back" aria-label="Соңғы картаны өшіру">⌫</button><button id="clear" aria-label="Бәрін тазалау">✕</button></div>
+  <section class="msg" aria-label="Хабарлама">
+    <div class="msgrow">
+      <div class="chips" id="chips"></div>
+      <button class="speak" id="speak"><span class="e" aria-hidden="true">🔊</span>Айту</button>
     </div>
-    <p class="sentence" id="sentence" aria-live="polite"></p>
-    <div class="frames" id="frames" role="group" aria-label="Сөйлем түрі"></div>
+    <div class="sline">
+      <div class="sentence" id="sentence" aria-live="polite" title="Басып тыңдау"></div>
+      <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true" aria-label="WhatsApp-қа жіберу"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg><span class="lbl">Жіберу</span></a>
+      <button class="sb" id="back" aria-label="Соңғы сөзді өшіру">⌫</button>
+      <button class="sb" id="clear" aria-label="Бәрін тазалау">✕</button>
+    </div>
   </section>
 
-  <div class="core" id="core" aria-label="Негізгі сөздер"></div>
-
-  <div class="board">
-    <nav class="tabs" id="tabs" aria-label="Бөлімдер"></nav>
-    <main class="page" id="page"><div class="grid" id="grid"></div></main>
-  </div>
-
-  <section class="pbar" aria-label="Ата-ана баптаулары" id="pbar">
-    <div class="row"><b>Ата-ана режимі</b><span class="hint">Кез келген картаны басып өзгертіңіз: сурет, фото, өз дауысыңыз.</span></div>
-    <div class="row">
-      <button class="btn primary" data-p="newcard">+ Осы бөлімге жаңа карта</button>
-      <button class="btn" data-p="cat">Осы бөлімді өзгерту</button>
-      <button class="btn" data-p="newcat">+ Жаңа бөлім</button>
-    </div>
-    <div class="set">
-      <label>Дауыс (ISSAI KazakhTTS)
-        <select id="voiceSel" class="btn" style="justify-content:flex-start"><option value="raya">Рая — әйел дауысы</option><option value="iseke">Исеке — ер дауысы</option></select></label>
-      <label>Бір қатардағы карта саны: <b id="colsv"></b><input type="range" min="2" max="8" step="1" data-s="cols"></label>
-      <label class="chk"><input type="checkbox" data-s="showText"> Карта астында жазу</label>
-      <label class="chk"><input type="checkbox" data-s="speakTap"> Картаны басқанда сөзді айту</label>
-      <label class="chk"><input type="checkbox" data-s="clearAfter"> Айтқаннан кейін жолақты тазалау</label>
-      <label class="chk"><input type="checkbox" data-s="tapAdds"> Бір басқанда жолаққа қосу (сүйреудің орнына)</label>
-    </div>
-    <div class="row">
-      <button class="btn" data-p="exp">Сақтық көшірме (файл)</button>
-      <label class="btn">Көшірмеден қалпына келтіру<input type="file" accept=".json,application/json" hidden id="impf"></label>
-      <button class="btn danger" data-p="reset">Бастапқы күйге қайтару</button>
-    </div>
-    <div class="hint" id="pmsg"></div>
-  </section>
-  <p class="foot">Дауыс: ISSAI KazakhTTS деректерімен оқытылған Piper моделі (kk_KZ-issai-high). Фото мен жазылған дауыс тек осы құрылғыда сақталады.</p>
+  <div class="demo-bar" id="demoBar" hidden><span id="demoText" class="grow"></span><button class="btn" id="demoStop" style="min-height:36px;padding:4px 12px;color:var(--ink)">Тоқтату</button></div>
+  <div class="edit-ban" id="editBan" hidden><span class="grow">Өңдеу: картаны басып өзгертіңіз, бос орынға «+» басып жаңасын қосыңыз.</span><button class="btn primary" id="editDone" style="min-height:36px;padding:4px 14px">Дайын</button></div>
+  <div class="pbar"><span class="pdot" id="pdot"></span><span id="ptitle"></span></div>
+  <main class="grid" id="grid" aria-label="Сөздер"></main>
 </div>
+
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-label="Мен туралы"></div>
 
 <script src="grammar.js"></script>
 <script>
 {
-const K=window.KZ;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Math.random().toString(36).slice(2,10);
-const okColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const K = window.KZ;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'u' + Math.random().toString(36).slice(2, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#868e96';
+const clone = o => JSON.parse(JSON.stringify(o));
 
-/* ---------- data ---------- */
-function defaults(){
-  const cats=[{id:'core',name:'Негізгі',e:'📌',color:'#c2255c',kind:'phrase',hidden:true},...K.CATS.map(c=>({id:c.id,name:c.name,e:c.e,color:c.color,kind:c.kind,sem:c.sem||null,v:c.v||null}))];
-  const cards=K.CORE.map(([text,e])=>({id:uid(),cat:'core',text,e,img:null,audio:null}));
-  for(const c of K.CATS)for(const [text,e,ex] of K.WORDS[c.id])cards.push({id:uid(),cat:c.id,text,e,img:null,audio:null,...(ex||{})});
-  return {v:3,cats,cards,set:{cols:innerWidth<700?3:5,showText:true,speakTap:true,clearAfter:false,tapAdds:false,voice:'raya'}};
+/* ================= state ================= */
+function defaults() {
+  return { v: 4, cards: clone(K.CARDS), pages: clone(K.PAGES), order: [...K.PAGE_ORDER],
+    set: { voice: 'iseke', theme: 'auto', speakTap: true, clearAfter: false, goHome: false, wa: '', name: '', phone: '' } };
 }
-let S=defaults(),parent=false;
-let cur=S.cats.find(c=>!c.hidden).id;
-const strip={frame:'want',neg:false,items:[]};
-const cardBy=id=>S.cards.find(c=>c.id===id);
-const catBy=id=>S.cats.find(c=>c.id===id);
-const kindOf=c=>catBy(c.cat)?.kind||'noun';
+let S = defaults();
+let cur = 'home', edit = false;
+const strip = { frame: null, neg: false, items: [], phrase: null };
+const card = id => S.cards[id];
+const page = id => S.pages[id];
 
-/* ---------- storage ---------- */
-let db=null,saveT=null;
-function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('soyle-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
-function idbGet(k){return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{db&&db.transaction('kv','readwrite').objectStore('kv').put(S,'state')}catch(e){}},250)}
+/* storage: this device only */
+let db = null, saveT = null;
+function idbOpen() { return new Promise(res => { try { const r = indexedDB.open('soyle-v4', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } }); }
+function idbGet(k) { return new Promise(res => { try { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { db && db.transaction('kv', 'readwrite').objectStore('kv').put(S, 'state'); } catch (e) {} }, 250); }
 
-/* ---------- audio ---------- */
-let AC=null;
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
-/* phones only allow sound after a touch: unlock audio on the very first touch, and play through the iPhone silent switch */
-let unlocked=false;
-function unlockAudio(){
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  const a=ac();if(!a)return;
-  try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}
-  if(a.state==='running')unlocked=true;
+/* ================= audio ================= */
+let AC = null, unlocked = false;
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state !== 'running') AC.resume().catch(() => {}); return AC; }
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const a = ac(); if (!a) return;
+  try { const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } catch (e) {}
+  if (a.state === 'running') unlocked = true;
 }
-['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!unlocked)unlockAudio()},{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
-const decode=(a,buf)=>new Promise((res,rej)=>{try{const p=a.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
-const VNAME={raya:'Рая',iseke:'Исеке'};
-const packs={};
-function vchip(t){$('#vchip').textContent=t}
-function loadPack(v){
-  if(packs[v])return packs[v];
-  const p=packs[v]={idx:null,bin:null,cache:new Map()};
-  p.ready=(async()=>{
-    try{
-      vchip('Дауыс жүктелуде…');
-      const r=await fetch('voices/'+v+'.json');if(!r.ok)throw 0;p.idx=await r.json();
-      const rb=await fetch('voices/'+v+'.mp3');if(!rb.ok)throw 0;
-      const total=+rb.headers.get('content-length')||0;
-      if(rb.body&&rb.body.getReader){const rd=rb.body.getReader(),parts=[];let got=0;
-        for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(S.set.voice===v)vchip('Дауыс жүктелуде… '+(got/1e6).toFixed(1)+(total?' / '+(total/1e6).toFixed(1):'')+' МБ')}
-        const all=new Uint8Array(got);let o=0;for(const q of parts){all.set(q,o);o+=q.length}p.bin=all.buffer;
-      }else p.bin=await rb.arrayBuffer();
-      if(S.set.voice===v)vchip('Дауыс: '+VNAME[v]+' · ISSAI ✓');
-    }catch(e){p.idx=null;if(S.set.voice===v)vchip('ISSAI дауысы жүктелмеді — құрылғы дауысы')}
+['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!unlocked) unlockAudio(); }, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && AC.state !== 'running') AC.resume().catch(() => {}); });
+const decode = (a, buf) => new Promise((res, rej) => { try { const p = a.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } });
+
+const VOICES = { iseke: 'Исеке · ер дауысы', m2: 'Ер дауысы 2', raya: 'Рая · әйел дауысы' };
+const packs = {};
+const vchip = t => { $('#vchip').textContent = t; };
+function loadPack(v) {
+  if (packs[v]) return packs[v];
+  const p = packs[v] = { idx: null, bin: null, cache: new Map() };
+  p.ready = (async () => {
+    try {
+      if (S.set.voice === v) vchip('Дауыс жүктелуде…');
+      const r = await fetch('voices/' + v + '.json'); if (!r.ok) throw 0; p.idx = await r.json();
+      const rb = await fetch('voices/' + v + '.mp3'); if (!rb.ok) throw 0;
+      const total = +rb.headers.get('content-length') || 0;
+      if (rb.body && rb.body.getReader) {
+        const rd = rb.body.getReader(), parts = []; let got = 0;
+        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
+          if (S.set.voice === v) vchip('Дауыс жүктелуде… ' + (total ? Math.round(got * 100 / total) + '%' : (got / 1e6).toFixed(1) + ' МБ')); }
+        const all = new Uint8Array(got); let o = 0; for (const q of parts) { all.set(q, o); o += q.length; } p.bin = all.buffer;
+      } else p.bin = await rb.arrayBuffer();
+      if (S.set.voice === v) vchip(VOICES[v] + ' · ISSAI');
+    } catch (e) { p.idx = null; if (S.set.voice === v) vchip('ISSAI дауысы жүктелмеді'); }
   })();
   return p;
 }
-async function clip(k){
-  const p=packs[S.set.voice];if(!p)return null;await p.ready;
-  if(!p.idx||!p.bin)return null;const e=p.idx[k];if(!e)return null;
-  if(p.cache.has(k))return p.cache.get(k);const a=ac();if(!a)return null;
-  try{const b=await decode(a,p.bin.slice(e[0],e[0]+e[1]));p.cache.set(k,b);return b}catch(er){return null}
+async function clip(k) {
+  const p = packs[S.set.voice]; if (!p) return null; await p.ready;
+  if (!p.idx || !p.bin) return null; const e = p.idx[k]; if (!e) return null;
+  if (p.cache.has(k)) return p.cache.get(k); const a = ac(); if (!a) return null;
+  try { const b = await decode(a, p.bin.slice(e[0], e[0] + e[1])); p.cache.set(k, b); return b; } catch (er) { return null; }
 }
-const blobCache=new WeakMap();
-async function blobBuf(b){if(!b)return null;if(blobCache.has(b))return blobCache.get(b);const a=ac();if(!a)return null;
-  try{const buf=await decode(a,await b.arrayBuffer());blobCache.set(b,buf);return buf}catch(e){return null}}
-let tok=0,srcs=[];
-function stopAll(){tok++;srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];try{speechSynthesis.cancel()}catch(e){}$('#speak').classList.remove('on')}
-function playBuf(b,my){return new Promise(r=>{if(my!==tok)return r();const a=ac();const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.onended=()=>r();srcs.push(s);try{s.start()}catch(e){r()}})}
-function sayTTS(t,my){return new Promise(r=>{if(my!==tok||!('speechSynthesis' in window))return r();try{const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(x=>/^kk/i.test(x.lang));if(v)u.voice=v;u.lang='kk-KZ';u.onend=u.onerror=()=>r();speechSynthesis.speak(u)}catch(e){r()}})}
-async function playSegs(segs,btn){
-  stopAll();const my=tok;if(btn)btn.classList.add('on');
-  const a=ac();if(a&&a.state!=='running'){try{await a.resume()}catch(e){}}
-  for(const s of segs){if(my!==tok)return;if(s.buf)await playBuf(s.buf,my);else if(s.text)await sayTTS(s.text,my);if(s.gap)await sleep(s.gap)}
-  if(my===tok&&btn)btn.classList.remove('on');
-  return my===tok;
+function hasClip(t) { const p = packs[S.set.voice]; return !!(p && p.idx && p.idx[K.key(t)]); }
+const blobCache = new WeakMap();
+async function blobBuf(b) { if (!b) return null; if (blobCache.has(b)) return blobCache.get(b); const a = ac(); if (!a) return null;
+  try { const buf = await decode(a, await b.arrayBuffer()); blobCache.set(b, buf); return buf; } catch (e) { return null; } }
+let tok = 0, srcs = [];
+function stopAll() { tok++; srcs.forEach(s => { try { s.stop(); } catch (e) {} }); srcs = []; try { speechSynthesis.cancel(); } catch (e) {} $('#speak').classList.remove('on'); }
+function playBuf(b, my) { return new Promise(r => { if (my !== tok) return r(); const a = ac(); const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.onended = () => r(); srcs.push(s); try { s.start(); } catch (e) { r(); } }); }
+function sayTTS(t, my) { return new Promise(r => { if (my !== tok || !('speechSynthesis' in window)) return r(); try { const u = new SpeechSynthesisUtterance(t); const v = speechSynthesis.getVoices().find(x => /^kk/i.test(x.lang)); if (v) u.voice = v; u.lang = 'kk-KZ'; u.onend = u.onerror = () => r(); speechSynthesis.speak(u); } catch (e) { r(); } }); }
+async function playSegs(segs, pulse) {
+  stopAll(); const my = tok; const a = ac(); if (a && a.state !== 'running') { try { await a.resume(); } catch (e) {} }
+  if (pulse) $('#speak').classList.add('on');
+  for (const s of segs) { if (my !== tok) return false; if (s.buf) await playBuf(s.buf, my); else if (s.text) await sayTTS(s.text, my); if (s.gap) await sleep(s.gap); }
+  if (my === tok) $('#speak').classList.remove('on');
+  return my === tok;
 }
-async function wordSegs(c){
-  if(c.audio){const b=await blobBuf(c.audio);if(b)return [{buf:b}]}
-  const b=await clip(K.key(c.text));return b?[{buf:b}]:[{text:c.text}];
+async function textSegs(t, own) {
+  if (own) { const b = await blobBuf(own); if (b) return [{ buf: b }]; }
+  const b = await clip(K.key(t)); return b ? [{ buf: b }] : [{ text: t }];
 }
-function stripCards(){return strip.items.map(cardBy).filter(Boolean)}
-const itemObj=c=>({...c,kind:kindOf(c)});
-const stripObjs=()=>stripCards().map(itemObj);
-const allowed=c=>K.canAdd(itemObj(c),stripObjs(),strip.frame,S.cats);
-function hasClip(t){const p=packs[S.set.voice];return !!(p&&p.idx&&p.idx[K.key(t)])}
-function built(){
-  const items=stripCards().map(c=>({...c,kind:kindOf(c)}));
-  return {items,r:K.build({frame:strip.frame,neg:strip.neg,items,cats:S.cats})};
+async function sayCard(c) { unlockAudio(); return playSegs(await textSegs(c.text, c.audio)); }
+
+/* ================= sentence ================= */
+const itemObjs = () => strip.items.map(card).filter(Boolean);
+const frameNow = () => strip.frame || 'want';
+const allowed = c => K.canAdd(c, itemObjs(), frameNow());
+function built() {
+  if (strip.phrase) { const c = card(strip.phrase); return { text: c ? c.text : '', tokens: c ? [{ t: c.text }] : [] }; }
+  if (!strip.items.length && !strip.frame) return { text: '', tokens: [] };
+  return K.build({ frame: frameNow(), neg: strip.neg, items: itemObjs() });
 }
-async function sentenceSegs(){
-  const {items,r}=built();if(!r.text)return [];
-  if(!items.some(c=>c.audio)){const b=await clip(K.key(r.text));if(b)return [{buf:b}]}
-  const segs=[];
-  for(const t of r.tokens){if(t.punct)continue;
-    const own=items.find(c=>c.audio&&c.text===t.t);
-    const b=own?await blobBuf(own.audio):await clip(K.key(t.t));
-    segs.push(b?{buf:b,gap:40}:{text:t.t});
-  }
+async function sentenceSegs() {
+  if (strip.phrase) { const c = card(strip.phrase); return c ? textSegs(c.text, c.audio) : []; }
+  const r = built(), items = itemObjs(); if (!r.text) return [];
+  if (!items.some(c => c.audio)) { const b = await clip(K.key(r.text)); if (b) return [{ buf: b }]; }
+  const segs = [];
+  for (const t of r.tokens) { if (t.punct) continue;
+    const own = items.find(c => c.audio && c.text === t.t);
+    const b = own ? await blobBuf(own.audio) : await clip(K.key(t.t));
+    segs.push(b ? { buf: b, gap: 40 } : { text: t.t }); }
   return segs;
 }
+function emojiLine() {
+  if (strip.phrase) { const c = card(strip.phrase); return c && c.e ? c.e : ''; }
+  return itemObjs().map(c => c.e || '').filter(Boolean).join(' ');
+}
 
-/* ---------- render ---------- */
-const pic=c=>c.img?`<img src="${esc(c.img)}" alt="">`:`<span class="e" aria-hidden="true">${esc(c.e||'⬜')}</span>`;
-function renderStrip(){
-  strip.items=strip.items.filter(cardBy);
-  const F=K.FRAMES.find(f=>f.id===strip.frame);
-  let h=`<div class="mini fr" aria-hidden="true"><span class="e">${esc(F.e)}</span><span class="t">${esc(F.label)}${strip.neg&&!F.noNeg?' · емес':''}</span></div>`;
-  h+=stripCards().map((c,i)=>`<div class="mini" data-i="${i}" style="--c:${okColor(catBy(c.cat)?.color)}" role="button" tabindex="0" aria-label="${esc(c.text)}">${pic(c)}<span class="t">${esc(c.text)}</span></div>`).join('');
-  if(!strip.items.length)h+=`<span class="hintE">${S.set.tapAdds?'Карталарды басыңыз':'Карталарды осында сүйреп әкеліңіз'}</span>`;
-  $('#velcro').innerHTML=h;const v=$('#velcro');v.scrollLeft=v.scrollWidth;
-  const {r}=built();
-  $('#sentence').innerHTML=r.tokens.map(t=>{
-    if(t.join)return `<span class="j">${esc(t.t)}</span>`;
-    let s=t.stem&&t.t.length>t.stem.length&&t.t.startsWith(t.stem)?esc(t.stem)+'<mark>'+esc(t.t.slice(t.stem.length))+'</mark>':esc(t.t);
-    return s+(t.comma?',':'');
-  }).join(' ')+(r.text?esc(r.text.slice(-1).match(/[.?]/)?r.text.slice(-1):''):'');
+/* ================= render ================= */
+const KCOL = { phrase: 'var(--k-phrase)', frame: 'var(--k-frame)', neg: 'var(--k-neg)', verb: 'var(--k-verb)', adj: 'var(--k-adj)', noun: 'var(--k-noun)', home: 'var(--k-home)' };
+const colorOf = c => c.kind === 'folder' ? okColor(page(c.page)?.color) : c.kind === 'noun' && c.sem === 'person' ? 'var(--k-person)' : (KCOL[c.kind] || 'var(--k-neg)');
+const pic = c => c.img ? `<img src="${esc(c.img)}" alt="">` : `<span class="e" aria-hidden="true">${esc(c.e || '⬜')}</span>`;
+function chip(c, extra, label) { return `<button class="chipc" ${extra} style="--c:${colorOf(c)}" aria-label="${esc(label || c.text)}: алып тастау">${pic(c)}<span class="t">${esc(c.text)}</span></button>`; }
+function renderMsg() {
+  strip.items = strip.items.filter(card);
+  let h = '';
+  if (strip.phrase && card(strip.phrase)) h = chip(card(strip.phrase), 'data-x="phrase"');
+  else {
+    if (strip.frame) { const fc = Object.values(S.cards).find(c => c.kind === 'frame' && c.frame === strip.frame); if (fc) h += chip(fc, 'data-x="frame"'); }
+    h += itemObjs().map((c, i) => chip(c, `data-i="${i}"`)).join('');
+    if (strip.neg) { const nc = Object.values(S.cards).find(c => c.kind === 'neg'); if (nc) h += chip(nc, 'data-x="neg"'); }
+  }
+  $('#chips').innerHTML = h || '<span class="ph">Сөздерді басыңыз — сөйлем осында құралады</span>';
+  const ch = $('#chips'); ch.scrollLeft = ch.scrollWidth;
+  const r = built();
+  $('#sentence').innerHTML = r.tokens.map((t, i) => {
+    if (t.join) return `<span class="j">${esc(t.t)}</span>`;
+    let s = t.stem && t.t.length > t.stem.length && t.t.startsWith(t.stem) ? esc(t.stem) + '<mark>' + esc(t.t.slice(t.stem.length)) + '</mark>' : esc(t.t);
+    if (i === 0 && s) s = s.replace(/^([^<])/, m => m.toUpperCase());
+    return s + (t.comma ? ',' : '');
+  }).join(' ') + (r.text && /[.?!]$/.test(r.text) && !strip.phrase ? esc(r.text.slice(-1)) : '');
+  const msgText = (emojiLine() ? emojiLine() + '\n' : '') + r.text;
+  const num = (S.set.wa || '').replace(/\D/g, '');
+  const wa = $('#wa');
+  wa.href = r.text ? 'https://wa.me/' + (num ? num : '') + '?text=' + encodeURIComponent(msgText) : '#';
+  wa.setAttribute('aria-disabled', r.text ? 'false' : 'true');
+  wa.dataset.text = msgText;
 }
-function renderFrames(){
-  const F=K.FRAMES.find(f=>f.id===strip.frame);
-  const its=stripObjs();
-  $('#frames').innerHTML=K.FRAMES.map(f=>`<button class="fr-b${f.id===strip.frame?' on':''}" data-f="${f.id}" aria-pressed="${f.id===strip.frame}" ${f.id!==strip.frame&&!K.frameOk(f.id,its,S.cats)?'disabled':''}><span class="e" aria-hidden="true">${esc(f.e)}</span>${esc(f.label)}</button>`).join('')
-    +`<button class="fr-b neg${strip.neg?' on':''}" data-neg="1" aria-pressed="${strip.neg}" ${F.noNeg?'disabled':''}><span class="e" aria-hidden="true">🚫</span>Емес / жоқ</button>`;
+function cellHTML(id, i) {
+  const c = id && card(id);
+  if (!c || (c.hidden && !edit)) return `<button class="cell empty" data-slot="${i}" ${edit ? 'aria-label="Бос орын: жаңа карта қосу"' : 'tabindex="-1" aria-hidden="true"'}>${edit ? '+' : ''}</button>`;
+  let cls = 'cell ' + c.kind, off = false;
+  if (!edit) {
+    if (['noun', 'adj', 'verb'].includes(c.kind) && !allowed(c)) off = true;
+    if (c.kind === 'frame') { if (!K.frameOk(c.frame, itemObjs())) off = true; else if (strip.frame === c.frame) cls += ' on'; }
+    if (c.kind === 'neg') { if (K.FRAMES.find(f => f.id === frameNow())?.noNeg) off = true; else if (strip.neg) cls += ' on'; }
+  }
+  if (off) cls += ' no';
+  if (c.hidden) cls += ' hid';
+  const label = c.kind === 'home' ? 'Басты' : c.text;
+  return `<button class="${cls}" data-slot="${i}" style="--c:${colorOf(c)}" ${off ? 'aria-disabled="true"' : ''}>${pic(c)}<span class="t">${esc(label)}</span>${c.audio ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`;
 }
-function renderCore(){
-  const k=catBy('core');
-  $('#core').innerHTML=S.cards.filter(c=>c.cat==='core').map(c=>`<button class="cw" data-id="${esc(c.id)}" style="--c:${okColor(k.color)}">${c.img?`<img src="${esc(c.img)}" alt="">`:`<span class="e" aria-hidden="true">${esc(c.e)}</span>`}${esc(c.text)}</button>`).join('');
+function renderGrid() {
+  const p = page(cur) || page('home'); if (!page(cur)) cur = 'home';
+  $('#grid').innerHTML = p.slots.map(cellHTML).join('');
+  $('#ptitle').textContent = (p.e ? p.e + ' ' : '') + p.name;
+  $('#pdot').style.setProperty('--pc', okColor(p.color));
 }
-function renderTabs(){
-  if(!catBy(cur)||catBy(cur).hidden)cur=S.cats.find(c=>!c.hidden)?.id;
-  const dimCat=k=>!parent&&k.kind!=='phrase'&&strip.items.length>0&&!S.cards.some(c=>c.cat===k.id&&allowed(c));
-  $('#tabs').innerHTML=S.cats.filter(c=>!c.hidden).map(c=>`<button class="tab${c.id===cur?' on':''}${dimCat(c)?' dim':''}" data-cat="${esc(c.id)}" style="--c:${okColor(c.color)}"><span class="e" aria-hidden="true">${esc(c.e)}</span>${esc(c.name)}</button>`).join('')+(parent?`<button class="tab add" data-p="newcat">+ бөлім</button>`:'');
-}
-function renderGrid(){
-  const k=catBy(cur);if(!k){$('#grid').innerHTML='';return}
-  $('#page').style.setProperty('--cc',okColor(k.color));
-  const list=S.cards.filter(c=>c.cat===k.id);
-  $('#grid').innerHTML=list.map(c=>{const no=!parent&&k.kind!=='phrase'&&!allowed(c);return `<button class="card${k.kind==='phrase'?' phrase':''}${no?' no':''}" data-id="${esc(c.id)}" ${no?'aria-disabled="true"':''} style="--c:${okColor(k.color)}">${pic(c)}${S.set.showText?`<span class="t">${esc(c.text)}</span>`:''}${c.audio?'<i class="dot" title="Өз дауысыңыз"></i>':''}</button>`}).join('')
-    +(parent?`<button class="card add" data-add="1">＋<span class="t">Жаңа карта</span></button>`:'');
-}
-function renderSet(){
-  document.documentElement.style.setProperty('--cols',S.set.cols);
-  document.querySelectorAll('[data-s]').forEach(i=>{const k=i.dataset.s;if(i.type==='checkbox')i.checked=!!S.set[k];else i.value=S.set[k]});
-  $('#colsv').textContent=S.set.cols;$('#voiceSel').value=S.set.voice;
-}
-function render(){$('#app').classList.toggle('parent',parent);renderStrip();renderFrames();renderCore();renderTabs();renderGrid();renderSet()}
+function render() { $('#app').classList.toggle('edit', edit); $('#editBan').hidden = !edit; renderMsg(); renderGrid(); }
+function applyTheme() { const t = S.set.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 
-/* ---------- child interactions ---------- */
-function hit(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),170)}
-async function sayCard(c,el){unlockAudio();if(el)hit(el);playSegs(await wordSegs(c))}
-function refresh(){renderStrip();renderFrames();renderTabs();renderGrid()}
-function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}
-function insertCard(id,idx){
-  const c=cardBy(id);if(!c||!allowed(c))return false;
-  if(kindOf(c)==='verb'&&strip.frame!=='want')strip.frame='want';
-  strip.items.splice(Math.max(0,Math.min(idx,strip.items.length)),0,id);
-  strip.items.sort((x,y)=>(kindOf(cardBy(x))==='verb')-(kindOf(cardBy(y))==='verb'));
+/* ================= interactions ================= */
+function hit(el) { if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 160); }
+function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function go(p) { if (!page(p)) return; cur = p; renderGrid(); }
+/* the one place that decides what a tap on a word does (also used by the learning demo) */
+function press(id, el) {
+  const c = card(id); if (!c) return false;
+  if (c.kind === 'home') { go('home'); return true; }
+  if (c.kind === 'folder') { go(c.page); return true; }
+  if (c.kind === 'phrase') { strip.phrase = id; strip.items = []; strip.frame = null; strip.neg = false; renderMsg(); renderGrid(); hit(el); sayCard(c); return true; }
+  strip.phrase = null;
+  if (c.kind === 'frame') {
+    if (!K.frameOk(c.frame, itemObjs())) { shake(el); return false; }
+    strip.frame = strip.frame === c.frame ? null : c.frame;
+    if (K.FRAMES.find(f => f.id === frameNow())?.noNeg) strip.neg = false;
+  } else if (c.kind === 'neg') {
+    if (K.FRAMES.find(f => f.id === frameNow())?.noNeg) { shake(el); return false; }
+    strip.neg = !strip.neg;
+  } else {
+    if (!allowed(c)) { shake(el); return false; }
+    if (c.kind === 'verb' && strip.frame && strip.frame !== 'want') strip.frame = null;
+    strip.items.push(id);
+    strip.items.sort((x, y) => (card(x).kind === 'verb') - (card(y).kind === 'verb'));
+  }
+  hit(el); renderMsg();
+  if (S.set.goHome && ['noun', 'adj', 'verb'].includes(c.kind) && cur !== 'home') cur = 'home';
+  renderGrid();
+  if (S.set.speakTap) sayCard(c);
   return true;
 }
-/* tap = hear the word; drag onto the strip = add it (PECS style) */
-$('#grid').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add)return openCard(null);
-  const c=cardBy(b.dataset.id);if(!c)return;
-  if(parent)return openCard(c.id);
-  if(kindOf(c)==='phrase')return sayCard(c,b);
-  if(e.detail===0){if(insertCard(c.id,strip.items.length)){refresh();if(S.set.speakTap)sayCard(c)}else shake(b)}  // keyboard
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-slot]'); if (!b) return;
+  const i = +b.dataset.slot, id = page(cur).slots[i];
+  if (demo) return;
+  if (edit) return openEditor(cur, i);
+  if (!id || !card(id) || card(id).hidden) return;
+  unlockAudio(); press(id, b);
 });
-const velcro=$('#velcro');
-let drag=null,ghost=null,caret=null;
-function onTap(d){
-  const c=cardBy(d.id);if(!c)return;
-  if(d.src==='strip')return sayCard(c,d.el);
-  if(!allowed(c)){shake(d.el);return}
-  if(S.set.tapAdds){insertCard(c.id,strip.items.length);refresh()}
-  if(S.set.speakTap||S.set.tapAdds)sayCard(c,d.el);else hit(d.el);
+document.addEventListener('contextmenu', e => { if (e.target.closest('.cell')) e.preventDefault(); });
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chipc'); if (!b) return;
+  if (b.dataset.x === 'phrase') strip.phrase = null;
+  else if (b.dataset.x === 'frame') strip.frame = null;
+  else if (b.dataset.x === 'neg') strip.neg = false;
+  else strip.items.splice(+b.dataset.i, 1);
+  render();
+});
+async function speakAll() {
+  unlockAudio();
+  const p = packs[S.set.voice];
+  if (p && !(p.idx && p.bin)) { vchip('Дауыс жүктелуде…'); await p.ready; }
+  const segs = await sentenceSegs(); if (!segs.length) return false;
+  const ok = await playSegs(segs, true);
+  if (ok && S.set.clearAfter) { clearAll(); }
+  return ok;
 }
-function pressStart(e,el,src){
-  if(parent||(e.pointerType==='mouse'&&e.button!==0))return;
-  const id=src==='grid'?el.dataset.id:strip.items[+el.dataset.i];const c=cardBy(id);if(!c)return;
-  drag={id,src,el,idx:src==='strip'?+el.dataset.i:-1,x0:e.clientX,y0:e.clientY,pid:e.pointerId,armed:e.pointerType==='mouse',started:false,ok:src==='strip'||allowed(c)};
-  if(!drag.armed){const d=drag;d.t=setTimeout(()=>{if(drag===d&&!d.started){d.armed=true;if(d.ok)el.classList.add('lift')}},150)}
-}
-$('#grid').addEventListener('pointerdown',e=>{const el=e.target.closest('.card[data-id]');if(!el)return;const c=cardBy(el.dataset.id);if(!c||kindOf(c)==='phrase')return;pressStart(e,el,'grid')});
-velcro.addEventListener('pointerdown',e=>{const el=e.target.closest('.mini[data-i]');if(el)pressStart(e,el,'strip')});
-function overStrip(x,y){const r=$('.strip').getBoundingClientRect();return x>=r.left-6&&x<=r.right+6&&y>=r.top-16&&y<=r.bottom+16}
-function dropIndex(x){for(const el of velcro.querySelectorAll('.mini[data-i]')){if(el.classList.contains('dragging'))continue;const r=el.getBoundingClientRect();if(x<r.left+r.width/2)return +el.dataset.i}return strip.items.length}
-function beginDrag(){
-  drag.started=true;drag.el.classList.remove('lift');
-  const c=cardBy(drag.id);
-  ghost=document.createElement('div');ghost.className='mini dragghost';ghost.style.setProperty('--c',okColor(catBy(c.cat)?.color));ghost.innerHTML=pic(c)+`<span class="t">${esc(c.text)}</span>`;
-  document.body.append(ghost);if(drag.src==='strip')drag.el.classList.add('dragging');
-  caret=document.createElement('div');caret.className='caret';
-}
-function moveDrag(e){
-  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-  const over=overStrip(e.clientX,e.clientY);velcro.classList.toggle('over',over);
-  if(over){const i=dropIndex(e.clientX);const ref=[...velcro.querySelectorAll('.mini[data-i]')].find(el=>+el.dataset.i===i&&!el.classList.contains('dragging'));
-    if(ref)velcro.insertBefore(caret,ref);else velcro.append(caret);drag.drop=i}else{caret.remove();drag.drop=null}
-}
-function endDrag(e){
-  const d=drag;ghost&&ghost.remove();caret&&caret.remove();ghost=caret=null;velcro.classList.remove('over');
-  const over=e&&overStrip(e.clientX,e.clientY);
-  if(d.src==='grid'){if(over){const ok=insertCard(d.id,d.drop??strip.items.length);refresh();if(ok&&S.set.speakTap)sayCard(cardBy(d.id))}}
-  else{strip.items.splice(d.idx,1);if(over){let i=d.drop??strip.items.length;if(i>d.idx)i--;strip.items.splice(i,0,d.id);strip.items.sort((x,y)=>(kindOf(cardBy(x))==='verb')-(kindOf(cardBy(y))==='verb'))}refresh()}
-}
-document.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.pid)return;
-  if(!drag.started){
-    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;
-    if(!drag.armed){clearTimeout(drag.t);drag=null;return}          // a scroll, not a drag
-    if(!drag.ok){shake(drag.el);drag.el.classList.remove('lift');drag=null;return}
-    beginDrag();
+function clearAll() { strip.items = []; strip.frame = null; strip.neg = false; strip.phrase = null; render(); }
+$('#speak').addEventListener('click', speakAll);
+$('#sentence').addEventListener('click', speakAll);
+$('#back').addEventListener('click', () => {
+  if (strip.phrase) strip.phrase = null; else if (strip.neg) strip.neg = false; else if (strip.items.length) strip.items.pop(); else strip.frame = null;
+  render();
+});
+$('#clear').addEventListener('click', () => { stopAll(); clearAll(); });
+$('#wa').addEventListener('click', e => {
+  const t = $('#wa').dataset.text, num = (S.set.wa || '').replace(/\D/g, '');
+  if ($('#wa').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
+  if (!num && navigator.share && window.top === window) { e.preventDefault(); navigator.share({ text: t }).catch(() => {}); }
+});
+
+/* ================= modal helpers ================= */
+const modal = $('#modal'), sheet = $('#sheet');
+let rec = null, recEl = null;
+function closeM() { if (rec) try { rec.stop(); } catch (e) {} modal.hidden = true; sheet.innerHTML = ''; }
+function openM(html) { sheet.innerHTML = html; modal.hidden = false; sheet.scrollTop = 0; }
+modal.addEventListener('click', e => { if (e.target === modal) closeM(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!modal.hidden) closeM(); else if (!$('#intro').hidden) $('#intro').hidden = true; } });
+function armed(btn, fn) { if (btn.classList.contains('armed')) { btn.classList.remove('armed'); fn(); } else { btn.classList.add('armed'); btn.dataset.t = btn.textContent; btn.textContent = 'Растау үшін тағы басыңыз'; setTimeout(() => { if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = btn.dataset.t; } }, 3500); } }
+
+/* ================= intro card for strangers ================= */
+$('#introBtn').addEventListener('click', () => {
+  const n = S.set.name.trim(), ph = S.set.phone.trim();
+  $('#intro').innerHTML = `
+    <div class="row"><span class="grow"></span><button class="btn" id="inClose">✕ Жабу</button></div>
+    <div class="big">Сәлеметсіз бе!${n ? ' Менің атым ' + esc(n) + '.' : ''}<br>Мен сөйлей алмаймын, бірақ бәрін түсінемін.<br>Маған көмектесіңізші.</div>
+    <div class="ru">Здравствуйте!${n ? ' Меня зовут ' + esc(n) + '.' : ''} Я не могу говорить, но всё понимаю. Пожалуйста, помогите мне.</div>
+    ${ph ? `<div><div class="ru">Анамның нөмірі · Номер мамы:</div><a class="tel" href="tel:${esc(ph.replace(/[^\d+]/g, ''))}">${esc(ph)}</a></div>` : '<div class="hint">Аты мен анасының нөмірін баптауларда (⚙️) жазыңыз.</div>'}
+    <div class="row"><button class="btn primary" id="inSay" style="font-size:18px;min-height:56px;padding:8px 22px">🔊 Айту</button></div>`;
+  $('#intro').hidden = false;
+  $('#inClose').onclick = () => { stopAll(); $('#intro').hidden = true; };
+  $('#inSay').onclick = async () => { unlockAudio(); const segs = []; for (const t of K.INTRO.slice(0, ph ? 4 : 3)) { segs.push(...await textSegs(t)); segs.push({ gap: 250 }); } playSegs(segs); };
+});
+
+/* ================= learning / demo mode ================= */
+const DEMOS = [
+  { e: '💧', t: 'Су ішкім келеді.', steps: ['folder:drink', 'noun:су'] },
+  { e: '🍞', t: 'Маған нан мен сүт керек.', steps: ['frame:керек', 'folder:food', 'noun:нан', 'nav:home', 'folder:drink', 'noun:сүт'] },
+  { e: '🎵', t: 'Тикток көргім келеді.', steps: ['folder:phone', 'noun:тикток'] },
+  { e: '⚽', t: 'Доспен футбол ойнағым келеді.', steps: ['folder:act', 'verb:футбол ойнау', 'nav:home', 'folder:ppl', 'noun:дос'] },
+  { e: '🍕', t: 'Маған пицца ұнайды.', steps: ['frame:ұнайды', 'folder:food', 'noun:пицца'] },
+  { e: '🌳', t: 'Саябаққа барғым келеді.', steps: ['verb:бару', 'folder:place', 'noun:саябақ'] },
+  { e: '🤷', t: 'Мен түсінбедім.', steps: ['folder:talk', 'phrase:Мен түсінбедім'] },
+  { e: '🚗', t: 'Мені алып кетіңізші → WhatsApp', steps: ['folder:need', 'phrase:Мені алып кетіңізші', '#wa'] },
+];
+let demo = null;
+$('#learnBtn').addEventListener('click', () => {
+  openM(`<h2>🎓 Үйрету</h2>
+    <p class="hint" style="margin:0">Мысалды таңдаңыз: қолданба қай картаны қай ретпен басу керегін өзі көрсетеді. Балаға, мұғалімге немесе басқа адамдарға көрсетуге ыңғайлы.<br>Выберите пример — приложение само покажет, какие карточки нажимать.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${DEMOS.map((d, i) => `<button class="learn-item" data-d="${i}"><span class="e" aria-hidden="true">${d.e}</span>${esc(d.t)}</button>`).join('')}</div>
+    <div class="row"><span class="grow"></span><button class="btn ghost" id="lClose">Жабу</button></div>`);
+  $('#lClose').onclick = closeM;
+  sheet.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { closeM(); runDemo(DEMOS[+b.dataset.d]); });
+});
+function cellOf(id) { const i = page(cur).slots.indexOf(id); return i < 0 ? null : $('#grid').querySelector(`[data-slot="${i}"]`); }
+async function runDemo(d) {
+  if (edit) { edit = false; render(); }
+  const me = demo = { stop: false };
+  $('#demoBar').hidden = false; $('#demoText').textContent = 'Көрсету: ' + d.t;
+  stopAll(); clearAll(); go('home'); await sleep(600);
+  for (const id of d.steps) {
+    if (me.stop) break;
+    const el = id === '#wa' ? $('#wa') : cellOf(id);
+    if (!el || (id !== '#wa' && card(id)?.hidden)) { $('#demoText').textContent = 'Бұл мысалдың картасы табылмады (жасырылған немесе жылжытылған).'; await sleep(2200); break; }
+    el.classList.add('demo'); await sleep(1100); el.classList.remove('demo');
+    if (me.stop) break;
+    if (id === '#wa') { el.classList.add('demo'); $('#demoText').textContent = '«Жіберу» — хабарлама WhatsApp-қа кетеді'; await sleep(2200); el.classList.remove('demo'); break; }
+    press(id, cellOf(id)); await sleep(id.startsWith('folder:') || id === 'nav:home' ? 500 : 900);
   }
-  moveDrag(e);
-});
-document.addEventListener('pointerup',e=>{
-  if(!drag||e.pointerId!==drag.pid)return;clearTimeout(drag.t);drag.el.classList.remove('lift');
-  if(drag.started)endDrag(e);else onTap(drag);
-  drag=null;
-});
-document.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pid)return;clearTimeout(drag.t);drag.el.classList.remove('lift');if(drag.started){ghost&&ghost.remove();caret&&caret.remove();ghost=caret=null;velcro.classList.remove('over');drag.el.classList.remove('dragging')}drag=null});
-document.addEventListener('touchmove',e=>{if(drag&&(drag.armed||drag.started))e.preventDefault()},{passive:false});
-document.addEventListener('contextmenu',e=>{if(e.target.closest('.card,.mini'))e.preventDefault()});
-velcro.addEventListener('keydown',e=>{const el=e.target.closest('.mini[data-i]');if(!el)return;if(e.key==='Delete'||e.key==='Backspace'){strip.items.splice(+el.dataset.i,1);refresh()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();sayCard(cardBy(strip.items[+el.dataset.i]),el)}});
-$('#core').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cardBy(b.dataset.id);if(!c)return;if(parent)return openCard(c.id);sayCard(c,b)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='newcat')return openCat(null);cur=b.dataset.cat;renderTabs();renderGrid()});
-$('#frames').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.neg){strip.neg=!strip.neg}else{if(b.disabled)return;strip.frame=b.dataset.f;if(K.FRAMES.find(f=>f.id===strip.frame).noNeg)strip.neg=false}
-  refresh()});
-async function waitVoice(btn){
-  const p=packs[S.set.voice];if(!p||p.idx&&p.bin)return;
-  const lbl=btn.innerHTML;btn.innerHTML='⏳<small>дауыс жүктелуде</small>';
-  await p.ready;btn.innerHTML=lbl;
+  if (!me.stop && !d.steps.includes('#wa')) { $('#speak').classList.add('demo'); await sleep(700); $('#speak').classList.remove('demo'); await speakAll(); }
+  if (demo === me) { demo = null; $('#demoBar').hidden = true; }
 }
-$('#speak').addEventListener('click',async()=>{unlockAudio();await waitVoice($('#speak'));const segs=await sentenceSegs();if(!segs.length)return;const done=await playSegs(segs,$('#speak'));if(done&&S.set.clearAfter){strip.items=[];strip.neg=false;refresh()}});
-$('#back').addEventListener('click',()=>{strip.items.pop();refresh()});
-$('#clear').addEventListener('click',()=>{stopAll();strip.items=[];strip.neg=false;refresh()});
+$('#demoStop').addEventListener('click', () => { if (demo) demo.stop = true; demo = null; stopAll(); $('#demoBar').hidden = true; document.querySelectorAll('.demo').forEach(x => x.classList.remove('demo')); });
 
-/* ---------- parent mode ---------- */
-const pb=$('#pbtn');let ht=null;
-function setParent(on){parent=on;pb.classList.toggle('on',on);pb.textContent=on?'Дайын ✓':'Ата-ана';render();if(on)$('#pbar').scrollIntoView({behavior:'smooth',block:'nearest'})}
-pb.addEventListener('pointerdown',()=>{if(parent){setParent(false);return}pb.classList.add('hold');ht=setTimeout(()=>{pb.classList.remove('hold');setParent(true)},1200)});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>pb.addEventListener(ev,()=>{clearTimeout(ht);pb.classList.remove('hold')}));
-pb.addEventListener('click',e=>{if(e.detail===0)setParent(!parent)});
-pb.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('input',()=>{const k=i.dataset.s;S.set[k]=i.type==='checkbox'?i.checked:+i.value;save();renderSet();refresh()}));
-$('#voiceSel').addEventListener('change',e=>{S.set.voice=e.target.value;save();const p=loadPack(S.set.voice);p.ready.then(()=>{if(p.idx)vchip('Дауыс: '+VNAME[S.set.voice]+' · ISSAI ✓')})});
-function armed(btn,fn){if(btn.classList.contains('armed')){btn.classList.remove('armed');fn()}else{btn.classList.add('armed');btn.dataset.t=btn.textContent;btn.textContent='Растау үшін тағы басыңыз';setTimeout(()=>{if(btn.isConnected&&btn.classList.contains('armed')){btn.classList.remove('armed');btn.textContent=btn.dataset.t}},3500)}}
-const pmsg=t=>$('#pmsg').textContent=t;
-let dl=null;(async()=>{try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}})();
-$('#pbar').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;
-  if(p==='newcard')openCard(null);if(p==='cat')openCat(cur);if(p==='newcat')openCat(null);if(p==='exp')exportData();
-  if(p==='reset')armed(b,()=>{const v=S.set.voice;S=defaults();S.set.voice=v;cur=S.cats.find(c=>!c.hidden).id;strip.items=[];save();render();pmsg('Бастапқы карталар қайтарылды.')})});
-const b2d=b=>new Promise(r=>{if(!b)return r(null);const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
-function d2b(u){if(typeof u!=='string'||!u.startsWith('data:'))return null;try{const i=u.indexOf(','),m=/^data:([^;,]+)/.exec(u),bin=atob(u.slice(i+1)),a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);return new Blob([a],{type:m?m[1]:'audio/webm'})}catch(e){return null}}
-async function exportData(){
-  pmsg('Дайындалуда…');
-  const out={app:'soyle',v:2,set:S.set,cats:S.cats,cards:await Promise.all(S.cards.map(async c=>({...c,audio:await b2d(c.audio)})))};
-  const json=JSON.stringify(out),name='soyle-koshirme-'+new Date().toISOString().slice(0,10)+'.json';
-  if(dl){try{await dl.save({filename:name,data:json});pmsg('Көшірме сақталды: '+name);return}catch(e){}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();pmsg('Көшірме жүктелді: '+name)}catch(e){pmsg('Файлды сақтау мүмкін болмады.')}
+/* ================= settings (long press) ================= */
+const sb = $('#setBtn'); let ht = null;
+sb.addEventListener('pointerdown', () => { sb.classList.add('hold'); ht = setTimeout(() => { sb.classList.remove('hold'); openSettings(); }, 1000); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => sb.addEventListener(ev, () => { clearTimeout(ht); sb.classList.remove('hold'); }));
+sb.addEventListener('click', e => { if (e.detail === 0) openSettings(); });
+sb.addEventListener('contextmenu', e => e.preventDefault());
+let dl = null; (async () => { try { if (window.claude && claude.use) dl = await claude.use('downloads'); } catch (e) {} })();
+function openSettings() {
+  const st = S.set;
+  openM(`<h2>⚙️ Баптаулар</h2>
+  <h3>Дауыс (ISSAI KazakhTTS)</h3>
+  <div class="opts">${Object.entries(VOICES).map(([k, n]) => `<label><input type="radio" name="voice" value="${k}" ${st.voice === k ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>
+  <div class="row"><button class="btn" id="sTest">🔊 Тыңдап көру</button></div>
+  <h3>Түр</h3>
+  <div class="opts">${[['auto', 'Автоматты'], ['light', 'Ашық'], ['dark', 'Күңгірт']].map(([k, n]) => `<label><input type="radio" name="theme" value="${k}" ${st.theme === k ? 'checked' : ''}>${n}</label>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="sTap" ${st.speakTap ? 'checked' : ''}> Картаны басқанда сөзді айту</label>
+  <label class="chk"><input type="checkbox" id="sClear" ${st.clearAfter ? 'checked' : ''}> Айтқаннан кейін хабарламаны тазалау</label>
+  <label class="chk"><input type="checkbox" id="sHome" ${st.goHome ? 'checked' : ''}> Сөз қосқаннан кейін басты бетке оралу</label>
+  <h3>WhatsApp</h3>
+  <label class="f">Хабарлама кімге барады (мысалы, анасының нөмірі)<input id="sWa" type="tel" inputmode="tel" placeholder="+7 7XX XXX XX XX" value="${esc(st.wa)}"></label>
+  <p class="hint" style="margin:0">Бос қалса, телефон кімге жіберуді өзі сұрайды.</p>
+  <h3>«Мен туралы» карточкасы 🪪</h3>
+  <label class="f">Аты<input id="sName" value="${esc(st.name)}" maxlength="40"></label>
+  <label class="f">Анасының (ата-анасының) нөмірі<input id="sPhone" type="tel" inputmode="tel" value="${esc(st.phone)}" maxlength="30"></label>
+  <h3>Карталар</h3>
+  <div class="row"><button class="btn primary" id="sEdit">✎ Өңдеу режимі</button></div>
+  <p class="hint" style="margin:0">Кез келген картаның сөзін, эмодзиін, фотосын және дауысын өзгертуге, жаңа карта мен бөлім қосуға, орнын ауыстыруға немесе жасыруға болады.</p>
+  <h3>Сақтық көшірме</h3>
+  <div class="row"><button class="btn" id="sExp">Файлға сақтау</button><label class="btn">Файлдан қалпына келтіру<input type="file" accept=".json,application/json" hidden id="sImp"></label><button class="btn danger" id="sReset">Бастапқы күйге</button></div>
+  <div class="hint" id="sMsg"></div>
+  <h3>Сөйле туралы</h3>
+  <p class="hint" style="margin:0">Сөйлей алмайтын балалар мен жасөспірімдерге арналған тегін қазақша қолданба. Карталар әрдайым бір орында тұрады, сөйлем қазақ грамматикасымен дұрыс құралады, дауыс — ISSAI KazakhTTS. Деректер тек осы құрылғыда сақталады.<br>Бесплатное казахскоязычное AAC-приложение. Данные хранятся только на этом устройстве.</p>
+  <div class="row"><span class="grow"></span><button class="btn primary" id="sDone">Дайын</button></div>`);
+  sheet.querySelectorAll('[name=voice]').forEach(r => r.onchange = () => { S.set.voice = r.value; save(); const p = loadPack(r.value); p.ready.then(() => { if (p.idx && S.set.voice === r.value) vchip(VOICES[r.value] + ' · ISSAI'); }); });
+  sheet.querySelectorAll('[name=theme]').forEach(r => r.onchange = () => { S.set.theme = r.value; applyTheme(); save(); });
+  $('#sTest').onclick = async () => { unlockAudio(); const p = loadPack(S.set.voice); await p.ready; playSegs(await textSegs('Сәлеметсіз бе!')); };
+  $('#sTap').onchange = e => { S.set.speakTap = e.target.checked; save(); };
+  $('#sClear').onchange = e => { S.set.clearAfter = e.target.checked; save(); };
+  $('#sHome').onchange = e => { S.set.goHome = e.target.checked; save(); };
+  $('#sWa').oninput = e => { S.set.wa = e.target.value; save(); renderMsg(); };
+  $('#sName').oninput = e => { S.set.name = e.target.value; save(); };
+  $('#sPhone').oninput = e => { S.set.phone = e.target.value; save(); };
+  $('#sEdit').onclick = () => { closeM(); edit = true; render(); };
+  $('#sDone').onclick = closeM;
+  $('#sExp').onclick = exportData;
+  $('#sImp').onchange = importData;
+  $('#sReset').onclick = e => armed(e.currentTarget, () => { const keep = S.set; S = defaults(); S.set = keep; cur = 'home'; clearAll(); save(); render(); $('#sMsg').textContent = 'Бастапқы карталар қайтарылды.'; });
 }
-$('#impf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());if(d.app!=='soyle'||![2,3].includes(d.v)||!Array.isArray(d.cats)||!Array.isArray(d.cards))throw 0;const s=String;
-    const base=defaults();
-    S={v:3,set:{...base.set,tapAdds:!!d.set?.tapAdds,cols:Math.min(8,Math.max(2,+d.set?.cols||5)),showText:d.set?.showText!==false,speakTap:d.set?.speakTap!==false,clearAfter:!!d.set?.clearAfter,voice:d.set?.voice==='iseke'?'iseke':'raya'},
-      cats:d.cats.map(c=>({id:s(c.id),name:s(c.name||''),e:s(c.e||''),color:okColor(c.color),kind:['phrase','noun','adj','verb'].includes(c.kind)?c.kind:'noun',sem:K.SEMS[c.sem]?c.sem:null,hidden:!!c.hidden})),
-      cards:d.cards.map(c=>({id:s(c.id),cat:s(c.cat),text:s(c.text||''),e:s(c.e||''),img:typeof c.img==='string'&&c.img.startsWith('data:image/')?c.img:null,audio:d2b(c.audio),v:c.v?s(c.v):undefined,want:c.want?s(c.want):undefined,sem:K.SEMS[c.sem]?c.sem:undefined,obj:Array.isArray(c.obj)?c.obj.filter(x=>K.SEMS[x]):undefined,f:c.f&&typeof c.f==='object'?Object.fromEntries(Object.entries(c.f).map(([a,b])=>[s(a),s(b)])):undefined}))};
-    if(!S.cats.find(c=>c.id==='core'))S.cats.unshift(base.cats[0]);
-    migrate(S);cur=S.cats.find(c=>!c.hidden).id;strip.items=[];save();loadPack(S.set.voice);render();pmsg('Көшірмеден қалпына келтірілді.');
-  }catch(err){pmsg('Бұл файл Сөйле көшірмесі емес сияқты.')}
-});
+$('#editDone').addEventListener('click', () => { edit = false; render(); });
 
-/* ---------- recorder ---------- */
-let rec=null,recEl=null;
-async function startRec(el,done,msg){
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){msg('Бұл жерде микрофон жабық. «📱 Телефон диктофоны» батырмасын басыңыз — телефон өзі жазып береді.');return}
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){msg('Бұл бетте микрофонға рұқсат жоқ. «📱 Телефон диктофоны» батырмасын басыңыз немесе дайын аудио файлды таңдаңыз.');return}
-  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  const ch=[];let r;try{r=new MediaRecorder(st,type?{mimeType:type}:undefined)}catch(e){st.getTracks().forEach(t=>t.stop());msg('Жазу басталмады.');return}
-  rec=r;recEl=el;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:r.mimeType||type||'audio/webm'});rec=null;recEl=null;done(b.size?b:null)};
-  r.start();setTimeout(()=>{if(rec===r)r.stop()},8000);
+/* backup */
+const b2d = b => new Promise(r => { if (!b) return r(null); const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(null); f.readAsDataURL(b); });
+function d2b(u) { if (typeof u !== 'string' || !u.startsWith('data:audio')) return null; try { const i = u.indexOf(','), m = /^data:([^;,]+)/.exec(u), bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) a[j] = bin.charCodeAt(j); return new Blob([a], { type: m ? m[1] : 'audio/webm' }); } catch (e) { return null; } }
+async function exportData() {
+  const msg = t => { const el = $('#sMsg'); if (el) el.textContent = t; };
+  msg('Дайындалуда…');
+  const cards = {}; for (const [id, c] of Object.entries(S.cards)) cards[id] = { ...c, audio: await b2d(c.audio) };
+  const json = JSON.stringify({ app: 'soyle', v: 4, set: S.set, pages: S.pages, order: S.order, cards });
+  const name = 'soyle-koshirme-' + new Date().toISOString().slice(0, 10) + '.json';
+  if (dl) { try { await dl.save({ filename: name, data: json }); msg('Сақталды: ' + name); return; } catch (e) {} }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); msg('Сақталды: ' + name); } catch (e) { msg('Файлды сақтау мүмкін болмады.'); }
 }
-function recUI(el,get,set,getText){
-  const draw=m=>{const has=!!get(),on=rec&&recEl===el,t=getText(),issai=t&&hasClip(t);
-    el.innerHTML=`<b>Дауыс</b>
-    <div class="row">${has?'<button type="button" class="btn" data-r="play">▶ Өз дауысыңыз</button>':''}${issai?'<button type="button" class="btn ghost" data-r="issai">▶ ISSAI дауысы</button>':''}</div>
-    <div class="row"><button type="button" class="btn ${on?'danger armed':'primary'}" data-r="rec">${on?'■ Тоқтату':'● Микрофонмен жазу'}</button>
-    <label class="btn">📱 Телефон диктофоны<input type="file" accept="audio/*" capture hidden data-r="file"></label>
+async function importData(e) {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const msg = t => { const el = $('#sMsg'); if (el) el.textContent = t; };
+  try {
+    const d = JSON.parse(await f.text()); if (d.app !== 'soyle' || d.v !== 4 || !d.cards || !d.pages) throw 0;
+    const s = String, base = defaults();
+    const cards = {};
+    for (const [id, c] of Object.entries(d.cards)) {
+      if (!c || typeof c !== 'object') continue;
+      const kind = ['phrase', 'frame', 'neg', 'verb', 'noun', 'adj', 'folder', 'home'].includes(c.kind) ? c.kind : 'phrase';
+      cards[s(id)] = { id: s(id), kind, text: s(c.text || ''), e: s(c.e || ''), img: typeof c.img === 'string' && c.img.startsWith('data:image/') ? c.img : null, audio: d2b(c.audio),
+        hidden: !!c.hidden, sem: K.SEMS[c.sem] ? c.sem : undefined, frame: K.FRAMES.some(x => x.id === c.frame) ? c.frame : undefined, page: c.page ? s(c.page) : undefined,
+        v: c.v ? s(c.v) : undefined, want: c.want ? s(c.want) : undefined, obj: Array.isArray(c.obj) ? c.obj.filter(x => K.SEMS[x]) : undefined };
+    }
+    const pages = {};
+    for (const [id, p] of Object.entries(d.pages)) {
+      if (!p || !Array.isArray(p.slots)) continue;
+      pages[s(id)] = { name: s(p.name || ''), e: s(p.e || ''), color: okColor(p.color), slots: Array.from({ length: K.SLOTS }, (_, i) => p.slots[i] && cards[p.slots[i]] ? s(p.slots[i]) : null) };
+    }
+    if (!pages.home) throw 0;
+    S = { v: 4, cards, pages, order: Object.keys(pages), set: { ...base.set, ...(d.set || {}) } };
+    S.set.voice = VOICES[S.set.voice] ? S.set.voice : 'iseke'; S.set.theme = ['auto', 'light', 'dark'].includes(S.set.theme) ? S.set.theme : 'auto';
+    ['wa', 'name', 'phone'].forEach(k => S.set[k] = s(S.set[k] || ''));
+    cur = 'home'; clearAll(); applyTheme(); loadPack(S.set.voice); save(); render(); msg('Көшірмеден қалпына келтірілді.');
+  } catch (er) { msg('Бұл файл Сөйле көшірмесі емес сияқты.'); }
+}
+
+/* ================= recorder ================= */
+async function startRec(el, done, msg) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { msg('Бұл жерде микрофон жабық. «📱 Диктофон» батырмасын басыңыз.'); return; }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { msg('Микрофонға рұқсат берілмеді. «📱 Диктофон» немесе «Аудио файл» арқылы қосыңыз.'); return; }
+  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  const ch = []; let r; try { r = new MediaRecorder(st, type ? { mimeType: type } : undefined); } catch (e) { st.getTracks().forEach(t => t.stop()); msg('Жазу басталмады.'); return; }
+  rec = r; recEl = el; r.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+  r.onstop = () => { st.getTracks().forEach(t => t.stop()); const b = new Blob(ch, { type: r.mimeType || type || 'audio/webm' }); rec = null; recEl = null; done(b.size ? b : null); };
+  r.start(); setTimeout(() => { if (rec === r) r.stop(); }, 8000);
+}
+function recUI(el, get, set, getText) {
+  const draw = m => { const has = !!get(), on = rec && recEl === el, t = getText(), issai = t && hasClip(t);
+    el.innerHTML = `<b>Дауыс</b>
+    <div class="row">${has ? '<button type="button" class="btn" data-r="play">▶ Өз дауысы</button>' : ''}${issai ? '<button type="button" class="btn ghost" data-r="issai">▶ ISSAI</button>' : ''}</div>
+    <div class="row"><button type="button" class="btn ${on ? 'danger armed' : 'primary'}" data-r="rec">${on ? '■ Тоқтату' : '● Жазу'}</button>
+    <label class="btn">📱 Диктофон<input type="file" accept="audio/*" capture hidden data-r="file"></label>
     <label class="btn ghost">Аудио файл<input type="file" accept="audio/*" hidden data-r="file"></label>
-    ${has?'<button type="button" class="btn danger" data-r="del">Өз дауысымды өшіру</button>':''}</div><div class="hint" data-r="msg"></div>`;
-    el.querySelector('[data-r=msg]').textContent=m||(on?'Жазылуда… сөзді анық айтыңыз (ең көбі 8 секунд)':has?'Өз дауысыңыз жазылған ✓ Бала басқанда осы ойнатылады.':issai?'Қазір ISSAI дауысы оқиды. Өз дауысыңызды жазсаңыз, соның орнына сол ойнатылады.':'Бұл сөзге ISSAI дауысы жоқ — өз дауысыңызды жазуды ұсынамыз.')};
-  el.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=b.dataset.r;
-    if(r==='rec'){if(rec&&recEl===el){rec.stop();return}if(rec)return;await startRec(el,blob=>{if(blob)set(blob);draw()},m=>draw(m));if(rec&&recEl===el)draw()}
-    if(r==='play'){const x=get();if(x){ac();const buf=await blobBuf(x);if(buf)playSegs([{buf}]);else draw('Бұл аудионы ашу мүмкін болмады. Басқа файлды көріңіз.')}}
-    if(r==='issai'){ac();const buf=await clip(K.key(getText()));if(buf)playSegs([{buf}])}
-    if(r==='del'){set(null);draw()}};
-  el.onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(e.target.dataset.r!=='file'||!f)return;
-    if(f.size>6e6){draw('Файл тым үлкен (6 МБ-тан аз болсын). Қысқа жазба жеткілікті.');return}
-    const buf=await blobBuf(f);if(!buf){draw('Бұл аудио форматын ашу мүмкін болмады.');return}
-    set(f);draw();playSegs([{buf}])};
-  draw();
-  return draw;
+    ${has ? '<button type="button" class="btn danger" data-r="del">Өшіру</button>' : ''}</div><div class="hint" data-r="msg"></div>`;
+    el.querySelector('[data-r=msg]').textContent = m || (on ? 'Жазылуда… анық айтыңыз (ең көбі 8 секунд)' : has ? 'Өз дауысы жазылған ✓ — осы ойнатылады.' : issai ? 'Қазір ISSAI дауысы оқиды.' : 'Бұл сөзге ISSAI дауысы жоқ — өз дауысыңызды жазуды ұсынамыз.'); };
+  el.onclick = async e => { const b = e.target.closest('button[data-r]'); if (!b) return; const r = b.dataset.r;
+    if (r === 'rec') { if (rec && recEl === el) { rec.stop(); return; } if (rec) return; await startRec(el, blob => { if (blob) set(blob); draw(); }, m => draw(m)); if (rec && recEl === el) draw(); }
+    if (r === 'play') { unlockAudio(); const buf = await blobBuf(get()); if (buf) playSegs([{ buf }]); else draw('Бұл аудионы ашу мүмкін болмады.'); }
+    if (r === 'issai') { unlockAudio(); const buf = await clip(K.key(getText())); if (buf) playSegs([{ buf }]); }
+    if (r === 'del') { set(null); draw(); } };
+  el.onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (e.target.dataset.r !== 'file' || !f) return;
+    if (f.size > 6e6) { draw('Файл тым үлкен (6 МБ-тан аз болсын).'); return; }
+    unlockAudio(); const buf = await blobBuf(f); if (!buf) { draw('Бұл аудио форматын ашу мүмкін болмады.'); return; }
+    set(f); draw(); playSegs([{ buf }]); };
+  draw(); return draw;
 }
 
-/* ---------- editors ---------- */
-const modal=$('#modal'),sheet=$('#sheet');
-function closeM(){if(rec)try{rec.stop()}catch(e){}modal.hidden=true;sheet.innerHTML=''}
-modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeM()});
-function toImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-function formsPreview(c,kind){
-  const t=c.text.trim();if(!t)return '';
-  if(kind==='noun')return ['acc','dat','loc','ins'].map(k=>esc(K.form({...c,text:t},k))).join(' · ');
-  if(kind==='verb')return esc((c.want||K.wantOf(t))+' келеді');
-  return '';
-}
-function openCard(id){
-  const old=id&&cardBy(id),c=old?{...old}:{id:uid(),cat:cur,text:'',e:'',img:null,audio:null};if(!old&&catBy(cur)?.sem)c.sem=catBy(cur).sem;
-  const visCats=S.cats;
-  sheet.innerHTML=`<h2>${old?'Картаны өзгерту':'Жаңа карта'}</h2>
-  <label class="f">Сөз немесе фраза (қазақша)<input id="f-text" maxlength="60" autocomplete="off"></label>
-  <div class="forms" id="f-forms" hidden></div>
-  <label class="f" id="f-wantL" hidden>«…ғым келеді» формасы (қате болса түзетіңіз)<input id="f-want" maxlength="40" autocomplete="off"></label>
-  <label class="f" id="f-semL" hidden>Бұл не? (сөйлемде дұрыс қолданылуы үшін)<select id="f-sem">${Object.entries(K.SEMS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
-  <div class="f" id="f-objL" hidden><span class="hint">Бұл әрекет немен/кіммен айтылады?</span><div class="chips" id="f-obj">${['food','drink','toy','person','place','thing'].map(v=>`<label><input type="checkbox" value="${v}">${esc(K.SEMS[v])}</label>`).join('')}</div></div>
-  <div class="row"><div class="prev" id="f-prev"></div><div style="display:flex;flex-direction:column;gap:8px;flex:1">
-    <label class="f">Эмодзи<input id="f-e" maxlength="10" autocomplete="off"></label>
-    <div class="row"><label class="btn">Фото таңдау<input type="file" accept="image/*" hidden id="f-img"></label><button type="button" class="btn ghost" id="f-noimg">Фотоны алу</button></div></div></div>
-  <label class="f">Бөлім<select id="f-cat">${visCats.map(k=>`<option value="${esc(k.id)}"${k.id===c.cat?' selected':''}>${esc(k.e+' '+k.name)}</option>`).join('')}</select></label>
-  <div class="rec" id="f-rec"></div><div class="err" id="f-err"></div>
-  <div class="row">${old?'<button type="button" class="btn danger" id="f-del">Өшіру</button>':''}<span class="grow"></span><button type="button" class="btn ghost" id="f-cancel">Бас тарту</button><button type="button" class="btn primary" id="f-save">Сақтау</button></div>`;
-  $('#f-text').value=c.text;$('#f-e').value=c.e;$('#f-want').value=c.want||'';
-  $('#f-sem').value=K.semOf(c,S.cats);
-  const objNow=K.verbInfo({...c,kind:'verb'}).obj;document.querySelectorAll('#f-obj input').forEach(i=>i.checked=objNow.includes(i.value));
-  const upd=()=>{const kind=catBy($('#f-cat').value)?.kind;const tmp={...c,text:$('#f-text').value,want:$('#f-want').value.trim()||undefined};
-    const fp=formsPreview(tmp,kind);$('#f-forms').hidden=!fp;$('#f-forms').innerHTML=fp?(kind==='noun'?'Сөйлемде: ':'Сөйлемде: ')+fp:'';
-    $('#f-wantL').hidden=kind!=='verb';if(kind==='verb')$('#f-want').placeholder=K.wantOf($('#f-text').value.trim()||'…у');
-    $('#f-semL').hidden=kind!=='noun';$('#f-objL').hidden=!(kind==='verb'&&!K.VERBS[$('#f-text').value.trim()]);
-    if(redraw)redraw();
-    $('#f-prev').innerHTML=c.img?`<img src="${esc(c.img)}" alt="">`:esc($('#f-e').value||'⬜')};
-  let redraw=null;upd();['f-text','f-e','f-want'].forEach(i=>$('#'+i).addEventListener('input',upd));$('#f-cat').onchange=()=>{const k=catBy($('#f-cat').value);if(k&&k.sem)$('#f-sem').value=k.sem;upd()};
-  $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{c.img=await toImg(f);upd()}catch(er){$('#f-err').textContent='Суретті ашу мүмкін болмады.'}};
-  $('#f-noimg').onclick=()=>{c.img=null;upd()};
-  redraw=recUI($('#f-rec'),()=>c.audio,b=>c.audio=b,()=>$('#f-text').value.trim());
-  $('#f-cancel').onclick=closeM;
-  if(old)$('#f-del').onclick=e=>armed(e.currentTarget,()=>{S.cards=S.cards.filter(x=>x.id!==c.id);save();closeM();render()});
-  $('#f-save').onclick=()=>{const nt=$('#f-text').value.trim();if(!nt){$('#f-err').textContent='Сөзді жазыңыз.';return}
-    if(old&&nt!==old.text)delete c.f;
-    c.text=nt;c.e=$('#f-e').value.trim();c.cat=$('#f-cat').value;const w=$('#f-want').value.trim();if(w)c.want=w;else delete c.want;
-    const kind=catBy(c.cat)?.kind;
-    if(kind==='noun'){c.sem=$('#f-sem').value;delete c.v}
-    if(kind==='verb'&&!K.VERBS[nt]){c.obj=[...document.querySelectorAll('#f-obj input:checked')].map(i=>i.value)}else delete c.obj;
-    if(old)S.cards[S.cards.findIndex(x=>x.id===c.id)]=c;else S.cards.push(c);save();closeM();render()};
-  modal.hidden=false;$('#f-text').focus();
-}
-function openCat(id){
-  const old=id&&catBy(id),k=old?{...old}:{id:uid(),name:'',e:'📁',color:'#c0612b',kind:'noun',sem:'thing'};
-  sheet.innerHTML=`<h2>${old?'Бөлімді өзгерту':'Жаңа бөлім'}</h2>
-  <div class="row"><label class="f" style="flex:1">Атауы<input id="k-name" maxlength="24"></label><label class="f" style="width:90px">Эмодзи<input id="k-e" maxlength="10"></label><label class="f">Түсі<input type="color" id="k-color"></label></div>
-  <label class="f">Карталар түрі<select id="k-kind" ${old?'disabled':''}><option value="noun">Заттар, адамдар, орындар (сөйлемге қосылады)</option><option value="adj">Сипат: түс, өлшем (сөйлемге қосылады)</option><option value="verb">Іс-әрекет (етістік)</option><option value="phrase">Дайын фразалар (бірден айтылады)</option></select></label>
-  <label class="f" id="k-semL">Бұл бөлімдегі заттар не? (жаңа карталар үшін)<select id="k-sem">${Object.entries(K.SEMS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
-  <div class="row">${old&&S.cats.filter(c=>!c.hidden).length>1&&!old.hidden?'<button type="button" class="btn danger" id="k-del">Бөлімді карталарымен өшіру</button>':''}<span class="grow"></span><button type="button" class="btn ghost" id="k-cancel">Бас тарту</button><button type="button" class="btn primary" id="k-save">Сақтау</button></div>`;
-  $('#k-name').value=k.name;$('#k-e').value=k.e;$('#k-color').value=okColor(k.color);$('#k-kind').value=k.kind;$('#k-sem').value=k.sem||'thing';
-  const ks=()=>$('#k-semL').hidden=$('#k-kind').value!=='noun';ks();$('#k-kind').onchange=ks;
-  $('#k-cancel').onclick=closeM;
-  const del=$('#k-del');if(del)del.onclick=e=>armed(e.currentTarget,()=>{S.cats=S.cats.filter(x=>x.id!==k.id);S.cards=S.cards.filter(x=>x.cat!==k.id);cur=S.cats.find(c=>!c.hidden).id;save();closeM();render()});
-  $('#k-save').onclick=()=>{k.name=$('#k-name').value.trim();k.e=$('#k-e').value.trim();k.color=okColor($('#k-color').value);if(!old)k.kind=$('#k-kind').value;if(k.kind==='noun')k.sem=$('#k-sem').value;if(!k.name)return;
-    if(old)S.cats[S.cats.findIndex(x=>x.id===k.id)]=k;else{S.cats.push(k);cur=k.id}save();closeM();render()};
-  modal.hidden=false;$('#k-name').focus();
+/* ================= editor ================= */
+function toImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, 320 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); res(cv.toDataURL('image/jpeg', .85)); }; im.onerror = () => { URL.revokeObjectURL(u); rej(); }; im.src = u; }); }
+const KIND_LABEL = { noun: 'Зат, адам, орын (сөйлемге қосылады)', adj: 'Сипат: түс, өлшем', verb: 'Іс-әрекет (етістік)', phrase: 'Дайын фраза (бірден айтылады)', folder: 'Жаңа бөлім (папка)' };
+function defaultKind(p) { const pg = page(p); const ids = pg.slots.filter(Boolean).map(card).filter(c => c && ['noun', 'adj', 'verb', 'phrase'].includes(c.kind));
+  const cnt = {}; ids.forEach(c => cnt[c.kind] = (cnt[c.kind] || 0) + 1); return Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || 'phrase'; }
+function defaultSem(p) { const n = page(p).slots.map(card).find(c => c && c.kind === 'noun'); return n ? n.sem : 'thing'; }
+function openEditor(p, slot) {
+  const pg = page(p), oldId = pg.slots[slot], old = oldId && card(oldId);
+  const isNew = !old, builtin = old && K.CARDS[oldId];
+  const c = old ? { ...old } : { id: uid(), kind: defaultKind(p), text: '', e: '', img: null, audio: null, sem: defaultSem(p) };
+  const fixedKind = !isNew;
+  const folderPage = c.kind === 'folder' ? page(c.page) : null;
+  openM(`<h2>${isNew ? 'Жаңа карта' : c.kind === 'home' ? '«Басты» батырмасы' : 'Картаны өзгерту'}</h2>
+  ${fixedKind ? '' : `<label class="f">Түрі<select id="eKind">${Object.entries(KIND_LABEL).map(([k, n]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
+  <label class="f" id="eTextL">${c.kind === 'folder' ? 'Бөлім атауы' : 'Сөз немесе фраза (қазақша)'}<input id="eText" maxlength="60" autocomplete="off"></label>
+  <div class="forms" id="eForms" hidden></div>
+  <label class="f" id="eSemL" hidden>Бұл не? (сөйлем дұрыс құралуы үшін)<select id="eSem">${Object.entries(K.SEMS).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></label>
+  <label class="f" id="eWantL" hidden>«…ғым келеді» формасы<input id="eWant" maxlength="40" autocomplete="off"></label>
+  <div class="row">
+    <div class="prev" id="ePrev"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+      <label class="f">Эмодзи<input id="eE" maxlength="12" autocomplete="off"></label>
+      <div class="row"><label class="btn">📷 Фото<input type="file" accept="image/*" hidden id="eImg"></label><button type="button" class="btn ghost" id="eNoImg">Фотоны алу</button></div>
+    </div>
+  </div>
+  <label class="f" id="eColorL" hidden>Бөлім түсі<input type="color" id="eColor"></label>
+  <div class="box" id="eRec"></div>
+  ${isNew ? '' : `<div class="row"><div class="arrows" aria-label="Орнын ауыстыру"><span></span><button type="button" data-mv="-5" aria-label="Жоғары">▲</button><span></span><button type="button" data-mv="-1" aria-label="Солға">◀</button><span></span><button type="button" data-mv="1" aria-label="Оңға">▶</button><span></span><button type="button" data-mv="5" aria-label="Төмен">▼</button><span></span></div>
+    <div style="display:flex;flex-direction:column;gap:8px">${c.kind !== 'home' ? `<label class="chk"><input type="checkbox" id="eHide" ${c.hidden ? 'checked' : ''}> Баладан жасыру</label>` : ''}<button type="button" class="btn danger" id="eDel">Осы беттен алып тастау</button></div></div>`}
+  ${builtin && c.kind !== 'home' && c.kind !== 'folder' ? '<p class="hint" style="margin:0">Сөзді өзгертсеңіз, ISSAI дауысы болмауы мүмкін — онда өз дауысыңызды жазыңыз.</p>' : ''}
+  <div class="err" id="eErr"></div>
+  <div class="row"><span class="grow"></span><button type="button" class="btn ghost" id="eCancel">Бас тарту</button><button type="button" class="btn primary" id="eSave">Сақтау</button></div>`);
+  $('#eText').value = c.kind === 'home' ? 'Басты' : c.text; $('#eE').value = c.e || ''; $('#eWant').value = c.want || '';
+  $('#eSem').value = c.sem || 'thing'; $('#eColor').value = okColor(folderPage ? folderPage.color : '#5f3dc4');
+  if (c.kind === 'home') { $('#eText').disabled = true; $('#eRec').hidden = true; }
+  const kindNow = () => fixedKind ? c.kind : $('#eKind').value;
+  let redraw = null;
+  const upd = () => {
+    const k = kindNow(), t = $('#eText').value.trim();
+    $('#eSemL').hidden = k !== 'noun'; $('#eWantL').hidden = !(k === 'verb' && !K.VERBS[t]); $('#eColorL').hidden = k !== 'folder';
+    $('#eRec').hidden = k === 'folder' || k === 'home';
+    $('#eWant').placeholder = K.wantOf(t || '…у');
+    let fm = '';
+    if (k === 'noun' && t) fm = 'Сөйлемде: ' + ['acc', 'dat', 'loc', 'ins'].map(x => esc(K.form({ ...c, text: t }, x))).join(' · ');
+    if (k === 'verb' && t) fm = 'Сөйлемде: ' + esc(($('#eWant').value.trim() || K.wantOf(t)) + ' келеді');
+    $('#eForms').hidden = !fm; $('#eForms').innerHTML = fm;
+    $('#ePrev').innerHTML = c.img ? `<img src="${esc(c.img)}" alt="">` : esc($('#eE').value || '⬜');
+    if (redraw) redraw();
+  };
+  ['eText', 'eE', 'eWant'].forEach(x => $('#' + x).addEventListener('input', upd));
+  if (!fixedKind) $('#eKind').onchange = upd;
+  $('#eImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { c.img = await toImg(f); upd(); } catch (er) { $('#eErr').textContent = 'Суретті ашу мүмкін болмады.'; } };
+  $('#eNoImg').onclick = () => { c.img = null; upd(); };
+  redraw = recUI($('#eRec'), () => c.audio, b => c.audio = b, () => $('#eText').value.trim());
+  upd();
+  $('#eCancel').onclick = closeM;
+  if (!isNew) {
+    sheet.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+      const to = slot + (+b.dataset.mv);
+      if (to < 0 || to >= K.SLOTS || (b.dataset.mv === '1' && slot % K.COLS === K.COLS - 1) || (b.dataset.mv === '-1' && slot % K.COLS === 0)) return;
+      const sl = pg.slots; [sl[slot], sl[to]] = [sl[to], sl[slot]]; save(); renderGrid(); closeM(); openEditor(p, to);
+    });
+    $('#eDel').onclick = e => armed(e.currentTarget, () => { pg.slots[slot] = null; save(); closeM(); renderGrid(); });
+  }
+  $('#eSave').onclick = () => {
+    const k = kindNow(), t = $('#eText').value.trim();
+    if (!t) { $('#eErr').textContent = 'Сөзді жазыңыз.'; return; }
+    if (c.kind !== 'home') c.text = t;
+    c.e = $('#eE').value.trim(); c.kind = k;
+    if ($('#eHide')) c.hidden = $('#eHide').checked;
+    if (k === 'noun') c.sem = $('#eSem').value; else delete c.sem;
+    if (k === 'verb' && !K.VERBS[t]) { const w = $('#eWant').value.trim(); if (w) c.want = w; else delete c.want; }
+    if (k === 'folder') {
+      if (isNew) { const pid = 'p' + uid(); c.page = pid; c.id = 'folder:' + pid;
+        S.pages[pid] = { name: t, e: c.e, color: okColor($('#eColor').value), slots: Array.from({ length: K.SLOTS }, (_, i) => ['nav:home', 'frame:қалаймын', 'frame:керек', 'frame:ұнайды', 'neg:емес'][i] || null) };
+        S.order.push(pid);
+      } else { const fp = page(c.page); if (fp) { fp.name = t; fp.e = c.e; fp.color = okColor($('#eColor').value); } }
+      delete c.audio;
+    }
+    S.cards[c.id] = c; if (isNew) pg.slots[slot] = c.id;
+    save(); closeM(); render();
+  };
 }
 
-/* v2 → v3: give built-in words their meaning (sem) */
-function migrate(st){
-  const base=defaults();
-  st.cats.forEach(k=>{const b=base.cats.find(x=>x.id===k.id);if(b&&b.sem&&!k.sem)k.sem=b.sem;delete k.v});
-  st.cards.forEach(c=>{if(c.sem)return;const b=base.cards.find(x=>x.cat===c.cat&&x.text===c.text);if(b&&b.sem)c.sem=b.sem});
-  st.v=3;return st;
-}
-/* ---------- start ---------- */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-render();loadPack(S.set.voice);
-(async()=>{db=await idbOpen();if(!db)return;const st=await idbGet('state');
-  if(st&&[2,3].includes(st.v)&&Array.isArray(st.cats)&&Array.isArray(st.cards)){const v0=S.set.voice;S=migrate(st);S.set={...defaults().set,...(st.set||{})};cur=S.cats.find(c=>!c.hidden)?.id;render();if(S.set.voice!==v0)loadPack(S.set.voice)}})();
+/* ================= start ================= */
+applyTheme(); render(); loadPack(S.set.voice);
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+(async () => {
+  db = await idbOpen(); if (!db) return;
+  const st = await idbGet('state');
+  if (st && st.v === 4 && st.cards && st.pages && st.pages.home) {
+    const v0 = S.set.voice; S = st; S.set = { ...defaults().set, ...(st.set || {}) };
+    // add words that newer versions bring, without touching the user's own changes
+    for (const [id, c] of Object.entries(K.CARDS)) if (!S.cards[id]) S.cards[id] = clone(c);
+    for (const [id, p] of Object.entries(K.PAGES)) if (!S.pages[id]) { S.pages[id] = clone(p); S.order.push(id); }
+    applyTheme(); render(); if (S.set.voice !== v0) loadPack(S.set.voice);
+  }
+})();
 }
 </script>
 </body>
