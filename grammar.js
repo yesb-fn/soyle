@@ -224,7 +224,11 @@
     let toks = [];
     const W = t => ({ t });
 
-    if (frame === 'want' || verbs.length) {
+    const onlyAdj = !verbs.length && !items.some(c => c.kind === 'noun');
+    if (onlyAdj && frame !== 'this') {
+      toks = items.map(c => W(c.text));          // a lone «үлкен» is just said, not forced into a frame
+      if (neg) toks.push(W('емес'));
+    } else if (frame === 'want' || verbs.length) {
       const V = verbs.length ? verbInfo(verbs[verbs.length - 1]) : (lastNoun ? VERBS[defVerbOf(lastNoun, cats)] : null);
       if (V) {
         const sem = lastNoun ? semOf(lastNoun, cats) : null;

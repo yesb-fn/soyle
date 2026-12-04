@@ -64,6 +64,7 @@ header{display:flex;align-items:center;gap:6px;flex:none}
 .wa svg{width:20px;height:20px}
 /* page bar + grid */
 .pbar{flex:none;display:flex;align-items:center;gap:8px;min-height:28px;font-weight:900;font-size:15px}
+.backb{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:900;font-size:15px;color:var(--ink)}
 .pdot{width:12px;height:12px;border-radius:4px;background:var(--pc)}
 .edit-ban{flex:none;display:flex;align-items:center;gap:8px;background:var(--mark);color:var(--markT);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px}
 .grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(54px,1fr));gap:6px;min-height:0}
@@ -159,7 +160,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px}
 
   <div class="demo-bar" id="demoBar" hidden><span id="demoText" class="grow"></span><button class="btn" id="demoStop" style="min-height:36px;padding:4px 12px;color:var(--ink)">Тоқтату</button></div>
   <div class="edit-ban" id="editBan" hidden><span class="grow">✎ Өзгерту үшін картаны басыңыз</span><button class="btn" id="editNew" style="min-height:38px;padding:4px 12px;color:var(--ink)">＋ Жаңа карта</button><button class="btn primary" id="editDone" style="min-height:38px;padding:4px 14px">Дайын</button></div>
-  <div class="pbar"><span class="pdot" id="pdot"></span><span id="ptitle"></span></div>
+  <div class="pbar"><button class="backb" id="backPage" hidden aria-label="Артқа">← Артқа</button><span class="pdot" id="pdot"></span><span id="ptitle" class="grow"></span><button class="backb" id="homePage" hidden aria-label="Басты бет">🏠 Басты</button></div>
   <main class="grid" id="grid" aria-label="Сөздер"></main>
 </div>
 
@@ -332,6 +333,8 @@ function renderGrid() {
   $('#grid').innerHTML = p.slots.map(cellHTML).join('');
   $('#ptitle').textContent = (p.e ? p.e + ' ' : '') + p.name;
   $('#pdot').style.setProperty('--pc', okColor(p.color));
+  $('#backPage').hidden = cur === 'home';
+  $('#homePage').hidden = cur === 'home' || hist[hist.length - 1] === 'home';
 }
 function render() { $('#app').classList.toggle('edit', edit); $('#editBan').hidden = !edit; renderMsg(); renderGrid(); }
 function applyTheme() { const t = S.set.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
@@ -339,7 +342,14 @@ function applyTheme() { const t = S.set.theme; if (t === 'light' || t === 'dark'
 /* ================= interactions ================= */
 function hit(el) { if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 160); }
 function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-function go(p) { if (!page(p)) return; cur = p; renderGrid(); }
+const hist = [];
+function go(p, fromBack) {
+  if (!page(p) || p === cur) return;
+  if (!fromBack) { hist.push(cur); try { history.pushState({ soyle: p }, ''); } catch (e) {} }
+  cur = p; renderGrid();
+}
+function goBack() { if (!hist.length) return; const p = hist.pop(); cur = page(p) ? p : 'home'; renderGrid(); }
+window.addEventListener('popstate', () => { if (hist.length) goBack(); });
 /* the one place that decides what a tap on a word does (also used by the learning demo) */
 function press(id, el) {
   const c = card(id); if (!c) return false;
@@ -405,6 +415,8 @@ $('#back').addEventListener('click', () => {
   render();
 });
 $('#clear').addEventListener('click', () => { stopAll(); clearAll(); });
+$('#backPage').addEventListener('click', () => { if (hist.length) { try { history.back(); } catch (e) { goBack(); } } else go('home'); });
+$('#homePage').addEventListener('click', () => go('home'));
 $('#wa').addEventListener('click', e => {
   const t = $('#wa').dataset.text, num = (S.set.wa || '').replace(/\D/g, '');
   if ($('#wa').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
