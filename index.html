@@ -178,6 +178,7 @@ const uid = () => 'u' + Math.random().toString(36).slice(2, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#868e96';
 const clone = o => JSON.parse(JSON.stringify(o));
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());   // running inside the Android app
 
 /* ================= state ================= */
 function defaults() {
@@ -432,8 +433,10 @@ $('#homePage').addEventListener('click', () => go('home'));
 $('#wa').addEventListener('click', e => {
   const t = $('#wa').dataset.text, num = (S.set.wa || '').replace(/\D/g, '');
   if ($('#wa').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
+  if (NATIVE) { e.preventDefault(); location.href = $('#wa').href; return; }
   if (!num && navigator.share && window.top === window) { e.preventDefault(); navigator.share({ text: t }).catch(() => {}); }
 });
+document.addEventListener('click', e => { const a = NATIVE && e.target.closest('a[href^="tel:"]'); if (a) { e.preventDefault(); location.href = a.getAttribute('href'); } });
 
 /* ================= modal helpers ================= */
 const modal = $('#modal'), sheet = $('#sheet');
@@ -560,6 +563,14 @@ async function exportData() {
   const cards = {}; for (const [id, c] of Object.entries(S.cards)) cards[id] = { ...c, audio: await b2d(c.audio) };
   const json = JSON.stringify({ app: 'soyle', v: 4, set: S.set, pages: S.pages, order: S.order, cards });
   const name = 'soyle-koshirme-' + new Date().toISOString().slice(0, 10) + '.json';
+  if (NATIVE) {
+    try {
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const r = await Filesystem.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
+      await Share.share({ title: name, files: [r.uri] });
+      msg('Көшірме дайын: ' + name); return;
+    } catch (e) { msg('Көшірмені сақтау мүмкін болмады.'); return; }
+  }
   if (dl) { try { await dl.save({ filename: name, data: json }); msg('Сақталды: ' + name); return; } catch (e) {} }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); msg('Сақталды: ' + name); } catch (e) { msg('Файлды сақтау мүмкін болмады.'); }
 }
@@ -735,7 +746,7 @@ function openEditor(p, slot) {
 
 /* ================= start ================= */
 applyTheme(); render(); loadPack(S.set.voice);
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+try { if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:' && window.top === window && !/claude|localhost/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 (async () => {
   db = await idbOpen(); if (!db) return;
   const st = await idbGet('state');

@@ -1,0 +1,92 @@
+name: Android APK
+
+# Builds the offline Android app (all ISSAI voices inside) and publishes Soyle.apk as a GitHub Release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - grammar.js
+      - voices/**
+      - android-res/**
+      - package.json
+      - capacitor.config.json
+      - scripts/www.sh
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Copy the web app and voices
+        run: bash scripts/www.sh
+
+      - name: Create the Android project
+        run: npx cap add android
+
+      - name: Icons, permissions, version
+        run: |
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          cp -r android-res/* $RES/
+          MF=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />#' $MF
+          grep -q RECORD_AUDIO $MF
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"4.1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Sign
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ks.jks; PW="$KS_PW"
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 secret is not set: signing with a temporary key (updates will need a reinstall)"
+            keytool -genkeypair -keystore ks.jks -alias soyle -keyalg RSA -keysize 2048 -validity 10000 -storepass tmppass -keypass tmppass -dname "CN=Soyle temporary"
+            PW=tmppass
+          fi
+          $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks ks.jks --ks-key-alias soyle --ks-pass "pass:$PW" --key-pass "pass:$PW" --out Soyle.apk aligned.apk
+          $BT/apksigner verify --print-certs Soyle.apk | head -3
+          ls -la Soyle.apk
+          rm -f ks.jks
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v${{ github.run_number }}
+          name: Сөйле Android 4.1.${{ github.run_number }}
+          make_latest: true
+          files: Soyle.apk
+          body: |
+            Сөйле — қазақша AAC. Android қолданбасы: интернетсіз жұмыс істейді, ISSAI дауыстары ішінде.
+            Жүктеу: Soyle.apk → ашу → «Орнату». Android «белгісіз көздерден орнатуға» рұқсат сұрауы мүмкін.

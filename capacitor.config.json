@@ -1,0 +1,6 @@
+{
+  "appId": "kz.soyle.app",
+  "appName": "Сөйле",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f6f3ec" }
+}
